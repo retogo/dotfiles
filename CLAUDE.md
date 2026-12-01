@@ -18,7 +18,8 @@ config/                # 配布する設定ファイルの実体
   .npmrc               # min-release-age=7 を強制する
   .textlintrc.json     # textlint のルールセット
   .gitconfig           # .gitignore_global と対
-  claude/              # statusline と配布する skill
+  claude/              # statusline と rules（CLAUDE.md）
+  codex/ gemini/ muse/ # 各エージェントの rules。手元に無いときだけコピーし、異なるときは差分を表示する
   ghostty/ tmux/ zellij/ lazygit/ dprint/ uv/ starship.toml
   fresh/               # Fresh の設定・テーマと自作プラグイン（plugins/packages/markdown-extras）
 shell/
@@ -28,6 +29,8 @@ shell/
 npm/
   package.json         # npm パッケージの宣言。switch 時に ~/.npm-global へ npm ci で展開
   package-lock.json    # 上記の推移的依存の固定。npm install で再生成する
+scripts/
+  place-rules-file.sh  # rules ファイルの配置。テストは `bash scripts/place-rules-file.test.sh`
 ```
 
 ## ビルド・適用

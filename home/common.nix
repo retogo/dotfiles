@@ -120,6 +120,26 @@
   home.file.".npmrc".source = ../config/.npmrc;
   home.file.".textlintrc.json".source = ../config/.textlintrc.json;
 
+  # エージェントの rules ファイルはエージェントやツールが書き換えるため、symlink ではなくコピーで配置する。
+  # 手元にあれば上書きせず、dotfiles と異なるときは差分だけを表示する
+  home.activation.placeAgentRules =
+    let
+      placeRulesFile = pkgs.writeShellApplication {
+        name = "place-rules-file";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.diffutils
+        ];
+        text = builtins.readFile ../scripts/place-rules-file.sh;
+      };
+    in
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${placeRulesFile}/bin/place-rules-file ${../config/claude/CLAUDE.md} "$HOME/.claude/CLAUDE.md"
+      run ${placeRulesFile}/bin/place-rules-file ${../config/codex/AGENTS.md} "$HOME/.codex/AGENTS.md"
+      run ${placeRulesFile}/bin/place-rules-file ${../config/gemini/GEMINI.md} "$HOME/.gemini/GEMINI.md"
+      run ${placeRulesFile}/bin/place-rules-file ${../config/muse/AGENTS.md} "$HOME/.config/muse/AGENTS.md"
+    '';
+
   xdg.configFile = {
     "starship.toml".source = ../config/starship.toml;
     "mise/config.toml".source = ../config/mise/config.toml;
