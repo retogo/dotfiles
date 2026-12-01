@@ -134,19 +134,19 @@
         text = builtins.readFile ../scripts/place-rules-file.sh;
       };
       agentRules =
-        name: specific:
+        name: specifics:
         pkgs.writeText name (
-          builtins.readFile ../config/agents/common.md + "\n" + builtins.readFile specific
+          lib.concatMapStringsSep "\n" builtins.readFile ([ ../config/agents/common.md ] ++ specifics)
         );
       place = rules: destination: ''
         run ${placeRulesFile}/bin/place-rules-file ${rules} "${destination}"
       '';
     in
     lib.hm.dag.entryAfter [ "writeBoundary" ] (
-      place (agentRules "CLAUDE.md" ../config/agents/claude.md) "$HOME/.claude/CLAUDE.md"
-      + place (agentRules "AGENTS.md" ../config/agents/codex.md) "$HOME/.codex/AGENTS.md"
-      + place (agentRules "GEMINI.md" ../config/agents/gemini.md) "$HOME/.gemini/GEMINI.md"
-      + place (agentRules "AGENTS.md" ../config/agents/muse.md) "$HOME/.config/muse/AGENTS.md"
+      place (agentRules "CLAUDE.md" [ ../config/agents/claude.md ]) "$HOME/.claude/CLAUDE.md"
+      + place (agentRules "AGENTS.md" [ ../config/agents/codex.md ]) "$HOME/.codex/AGENTS.md"
+      + place (agentRules "GEMINI.md" [ ../config/agents/gemini.md ]) "$HOME/.gemini/GEMINI.md"
+      + place (agentRules "AGENTS.md" [ ]) "$HOME/.config/muse/AGENTS.md"
     );
 
   xdg.configFile = {

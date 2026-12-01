@@ -76,3 +76,4 @@ set -o pipefail; <コマンド> 2>&1 | tee <ログ>
 - Python の実行・依存管理は `uv`（`uv run` / `uv add` / `uv sync`）。`pip` / `python -m venv` は使わない
 - リポジトリは `ghq` で管理（root: `~/git`、配置は `~/git/<host>/<owner>/<repo>`）。clone は `ghq get`、所在は `ghq list -p` で探す。`git clone` で任意の場所に置かない
 - Obsidian Vault: `~/obsidian-vault`。作業用の一時 Markdown はリポジトリに置かず Vault 内に作る
+- ユーザー単位の skill は `~/.agents/skills/<name>/` に作り、`~/.claude/skills/<name>` にはそのディレクトリへの symlink を張る。Codex・Grok・Muse・Antigravity は `~/.agents/skills` を直接読み、Claude Code は symlink 経由で読む

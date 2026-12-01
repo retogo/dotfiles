@@ -1,3 +1,3 @@
 ## Antigravity CLI 固有
 
-- ユーザー単位の skill は `~/.agents/skills/<name>/` に作る。`~/.gemini/antigravity-cli/skills` には作らない
+- `~/.gemini/antigravity-cli/skills` には skill を作らない

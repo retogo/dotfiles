@@ -1,7 +1,3 @@
-## Claude Code 固有
-
-- ユーザー単位の skill は `~/.agents/skills/<name>/` に作り、`~/.claude/skills/<name>` にはそのディレクトリへの symlink を張る。Codex・Grok・Muse は `~/.agents/skills` を直接読むので、他のエージェント向けに配置し直す必要はない
-
 <!-- CODEGRAPH_START -->
 
 ## CodeGraph
