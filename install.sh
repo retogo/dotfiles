@@ -54,6 +54,16 @@ if ! command -v agy &>/dev/null; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash
 fi
 
+# grokbuild（コマンド名: grok）。SHELL を sh にして Nix 管理の .zshrc への追記を防ぐ。
+if ! command -v grok &>/dev/null; then
+  curl -fsSL https://x.ai/cli/install.sh | SHELL=/bin/sh bash
+fi
+
+# musecode（コマンド名: muse）
+if ! command -v muse &>/dev/null; then
+  curl -fsSL https://dev.meta.ai/install.sh | MUSE_NO_MODIFY_PATH=1 bash
+fi
+
 # zsh をログインシェルに設定 (Linux/WSL のみ)
 if [ "$(uname)" != "Darwin" ]; then
   NIX_ZSH="$HOME/.nix-profile/bin/zsh"

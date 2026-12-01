@@ -2,7 +2,7 @@
 
 {
   home.stateVersion = "24.11";
-  # コーディングエージェント (Claude Code / Codex / Antigravity CLI) は auto update を利用するため
+  # コーディングエージェント (Claude Code / Codex / Antigravity CLI / grokbuild / musecode) は auto update を利用するため
   # Nix 管理外。install.sh がネイティブインストーラーで ~/.local/bin に入れる
   home.sessionPath = [
     "$HOME/.local/bin"
