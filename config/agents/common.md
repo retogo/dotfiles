@@ -1,9 +1,8 @@
-# CLAUDE.md
-
 ## 言語
 
 基準は「読み手（エンジニア）にとって最も自然で正確な表記か」の一点。一律に英語を排除せず、和訳も強制しない。
 
+- 回答・説明は日本語で書く
 - 避けるのは“ルー大柴化”だけ＝自然な和訳や定着したカタカナがあるのに、一般語をラテン文字のまま助詞で繋ぐこと（`destructive な変更`→`破壊的な変更`、`minimal な実装`→`最小限の実装`、`clean な状態`→`クリーンな状態`、`cosmetic な修正`→`見た目だけの修正`）
 - 訳すと不正確・不自然になる専門用語は英語のまま（`idempotent` / `atomic` / `graceful shutdown` / `race condition`。`原子的な操作`・`安全に終了` のような直訳はむしろ避ける）
 - コード・パス・型名・関数名・コマンド・固有名詞（`commit` / `branch` / `worktree` / `API` 等）はそのまま
@@ -37,7 +36,7 @@
 
 ## 中間試行を残さない
 
-最終成果物は「最初からその設計で書いた」状態にする。そこに至る試行錯誤・失敗・回避策は auto-memory に残し、成果物には染み出させない。
+最終成果物は「最初からその設計で書いた」状態にする。そこに至る試行錯誤・失敗・回避策はエージェントのメモリ機能に残し、成果物には染み出させない。
 
 - **コード**: コメントアウトした旧実装、未使用の import/変数/関数、デバッグ用の print/log、`_v2` `_new` `_old` の並存、依頼していない後方互換ラッパーを残さない
 - **コメント**: 「当初 X を試したが Y にした」「◯◯対応で修正」といった変更経緯・日付・試行の記録は書かない（それは git log の仕事）
@@ -77,17 +76,3 @@ set -o pipefail; <コマンド> 2>&1 | tee <ログ>
 - Python の実行・依存管理は `uv`（`uv run` / `uv add` / `uv sync`）。`pip` / `python -m venv` は使わない
 - リポジトリは `ghq` で管理（root: `~/git`、配置は `~/git/<host>/<owner>/<repo>`）。clone は `ghq get`、所在は `ghq list -p` で探す。`git clone` で任意の場所に置かない
 - Obsidian Vault: `~/obsidian-vault`。作業用の一時 Markdown はリポジトリに置かず Vault 内に作る
-- ユーザー単位の skill は `~/.agents/skills/<name>/` に作り、`~/.claude/skills/<name>` にはそのディレクトリへの symlink を張る。Codex・Grok・Muse は `~/.agents/skills` を直接読むので、他のエージェント向けに配置し直す必要はない
-
-<!-- CODEGRAPH_START -->
-
-## CodeGraph
-
-In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
-
-- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
-- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
-
-If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
-
-<!-- CODEGRAPH_END -->

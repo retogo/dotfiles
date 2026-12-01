@@ -1,2 +1,0 @@
-- 日本語で回答すること。
-- ユーザー単位の skill は `~/.agents/skills/<name>/` に作ること。`~/.gemini/antigravity-cli/skills` には作らない。

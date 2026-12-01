@@ -18,8 +18,9 @@ config/                # 配布する設定ファイルの実体
   .npmrc               # min-release-age=7 を強制する
   .textlintrc.json     # textlint のルールセット
   .gitconfig           # .gitignore_global と対
-  claude/              # statusline と rules（CLAUDE.md）
-  codex/ gemini/ muse/ # 各エージェントの rules。手元に無いときだけコピーし、異なるときは差分を表示する
+  claude/              # statusline
+  agents/              # エージェントの rules。common.md に各エージェント固有の部分をつなげて生成し、
+                       # 手元に無いときだけコピーする。異なるときは差分だけを表示する
   ghostty/ tmux/ zellij/ lazygit/ dprint/ uv/ starship.toml
   fresh/               # Fresh の設定・テーマと自作プラグイン（plugins/packages/markdown-extras）
 shell/

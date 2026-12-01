@@ -120,7 +120,8 @@
   home.file.".npmrc".source = ../config/.npmrc;
   home.file.".textlintrc.json".source = ../config/.textlintrc.json;
 
-  # エージェントの rules ファイルはエージェントやツールが書き換えるため、symlink ではなくコピーで配置する。
+  # エージェントの rules ファイルは、共通のルールに各エージェント固有の部分をつなげて生成する。
+  # エージェントやツールが書き換えるため、symlink ではなくコピーで配置する。
   # 手元にあれば上書きせず、dotfiles と異なるときは差分だけを表示する
   home.activation.placeAgentRules =
     let
@@ -132,13 +133,21 @@
         ];
         text = builtins.readFile ../scripts/place-rules-file.sh;
       };
+      agentRules =
+        name: specific:
+        pkgs.writeText name (
+          builtins.readFile ../config/agents/common.md + "\n" + builtins.readFile specific
+        );
+      place = rules: destination: ''
+        run ${placeRulesFile}/bin/place-rules-file ${rules} "${destination}"
+      '';
     in
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${placeRulesFile}/bin/place-rules-file ${../config/claude/CLAUDE.md} "$HOME/.claude/CLAUDE.md"
-      run ${placeRulesFile}/bin/place-rules-file ${../config/codex/AGENTS.md} "$HOME/.codex/AGENTS.md"
-      run ${placeRulesFile}/bin/place-rules-file ${../config/gemini/GEMINI.md} "$HOME/.gemini/GEMINI.md"
-      run ${placeRulesFile}/bin/place-rules-file ${../config/muse/AGENTS.md} "$HOME/.config/muse/AGENTS.md"
-    '';
+    lib.hm.dag.entryAfter [ "writeBoundary" ] (
+      place (agentRules "CLAUDE.md" ../config/agents/claude.md) "$HOME/.claude/CLAUDE.md"
+      + place (agentRules "AGENTS.md" ../config/agents/codex.md) "$HOME/.codex/AGENTS.md"
+      + place (agentRules "GEMINI.md" ../config/agents/gemini.md) "$HOME/.gemini/GEMINI.md"
+      + place (agentRules "AGENTS.md" ../config/agents/muse.md) "$HOME/.config/muse/AGENTS.md"
+    );
 
   xdg.configFile = {
     "starship.toml".source = ../config/starship.toml;
