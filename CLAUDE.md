@@ -19,6 +19,7 @@ config/                # 配布する設定ファイルの実体
   .textlintrc.json     # textlint のルールセット
   .gitconfig           # .gitignore_global と対
   claude/              # statusline
+  agy/                 # Antigravity CLI の statusline。テストは `bash config/agy/statusline.test.sh`
   agents/              # エージェントの rules。common.md に各エージェント固有の部分をつなげて生成し、
                        # 手元に無いときだけコピーする。異なるときは差分だけを表示する
   ghostty/ tmux/ zellij/ lazygit/ dprint/ uv/ starship.toml

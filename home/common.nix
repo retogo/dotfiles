@@ -117,6 +117,10 @@
     source = ../config/claude/statusline-command.sh;
     executable = true;
   };
+  home.file.".gemini/antigravity-cli/statusline.sh" = {
+    source = ../config/agy/statusline.sh;
+    executable = true;
+  };
   home.file.".npmrc".source = ../config/.npmrc;
   home.file.".textlintrc.json".source = ../config/.textlintrc.json;
 
