@@ -5,6 +5,7 @@ input=$(cat)
 
 # jqを使用して必要な値を抽出
 model_name=$(echo "$input" | jq -r '.model.display_name')
+effort_level=$(echo "$input" | jq -r '.effort.level // empty')
 used_percentage=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
 cwd=$(echo "$input" | jq -r '.workspace.current_dir')
 project_dir=$(echo "$input" | jq -r '.workspace.project_dir // empty')
@@ -123,7 +124,7 @@ make_link() {
     printf '\e]8;;%s\a%s\e]8;;\a' "$url" "$text"
 }
 
-# ---- 1行目: [model] 📁 {project} → {cwd} | 🌿 {branch} {push} ----
+# ---- 1行目: [model effort] 📁 {project} → {cwd} | 🌿 {branch} {push} ----
 # 端末幅に応じて付加要素を間引く。Claude Code は COLUMNS をセットする（v2.1.153+。
 # 各行は幅で truncate され折り返さないため、溢れる前に優先度の低い要素を落とす）。
 # COLUMNS 未設定（旧版）なら 999 として全要素を表示。絵文字 📁 🌿 は 2 幅で概算。
@@ -131,6 +132,10 @@ avail=$(( ${COLUMNS:-999} - 1 ))
 
 # モデル名の冗長な "(1M context)" は " 1M" に圧縮（1M である事実は残す）
 model_disp="${model_name/ (1M context)/ 1M}"
+
+# effort に対応したモデルでのみ入力に含まれる。モデル名の後ろに添える
+effort_suffix=""
+[ -n "$effort_level" ] && effort_suffix=" ${effort_level}"
 
 # push（未push/未pull）のプレーン表記（幅見積もり用）
 push_plain=""
@@ -156,11 +161,11 @@ if [ -n "$git_branch" ]; then
     [ -n "$git_marker" ] && branch_w=$(( branch_w + ${#git_marker} ))
     [ -n "$push_plain" ] && branch_w=$(( branch_w + 1 + ${#push_plain} ))
 fi
-used=$(( 2 + ${#model_disp} + branch_w ))                    # "[<model>]" + 必須ブランチ
+used=$(( 2 + ${#model_disp} + ${#effort_suffix} + branch_w ))  # "[<model> <effort>]" + 必須ブランチ
 # 必須すら溢れるならモデル名を先頭語だけに短縮（例: "Opus 4.8" → "Opus"）
 if [ "$used" -gt "$avail" ]; then
     model_disp="${model_disp%% *}"
-    used=$(( 2 + ${#model_disp} + branch_w ))
+    used=$(( 2 + ${#model_disp} + ${#effort_suffix} + branch_w ))
 fi
 
 # 残り幅で付加要素を優先順（project > cwd suffix）に採用
@@ -173,7 +178,7 @@ if [ -n "$cwd_name" ] && [ "$show_project" -eq 1 ] && [ $(( used + 3 + ${#cwd_na
 fi
 
 # --- 視覚順に組み立て ---
-line1="[${model_disp}]"
+line1="[${model_disp}${effort_suffix}]"
 
 if [ "$show_project" -eq 1 ]; then
     if [ -n "$git_remote_url" ]; then
