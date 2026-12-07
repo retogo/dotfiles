@@ -1,0 +1,14 @@
+# ~/.codex/config.toml の見本。Codex が [projects] や案内の既読状態を書き込むため配布せず、
+# マシン固有でない設定だけをここに置いて手で写す
+model = "gpt-6-astra"
+model_reasoning_effort = "medium"
+approval_policy = "on-request"     # 日常のデフォルト
+sandbox_mode = "workspace-write"
+approvals_reviewer = "auto_review" # 承認要求を自動レビューに回す（--approve-for-me 相当）
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "thread-name", "project-name", "git-branch", "pull-request-number", "context-remaining", "five-hour-limit"]
+status_line_use_colors = true
+
+[sandbox_workspace_write]
+network_access = true
