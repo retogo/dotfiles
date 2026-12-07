@@ -146,7 +146,8 @@
       place (agentRules "CLAUDE.md" [ ../config/agents/claude.md ]) "$HOME/.claude/CLAUDE.md"
       + place (agentRules "AGENTS.md" [ ../config/agents/codex.md ]) "$HOME/.codex/AGENTS.md"
       + place (agentRules "GEMINI.md" [ ../config/agents/gemini.md ]) "$HOME/.gemini/GEMINI.md"
-      + place (agentRules "AGENTS.md" [ ]) "$HOME/.config/muse/AGENTS.md"
+      + place (agentRules "AGENTS.md" [ ../config/agents/muse.md ]) "$HOME/.config/muse/AGENTS.md"
+      + place (agentRules "AGENTS.md" [ ../config/agents/grok.md ]) "$HOME/.grok/rules/AGENTS.md"
     );
 
   xdg.configFile = {
