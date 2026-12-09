@@ -20,7 +20,7 @@ new_workspace() {
 test_copies_when_destination_is_absent() {
   local dir
   dir="$(new_workspace)"
-  bash "$SCRIPT" "$dir/src.md" "$dir/home/.agent/RULES.md" >/dev/null
+  bash "$SCRIPT" "$dir/home/.agent/RULES.md" "$dir/src.md" >/dev/null
   cmp -s "$dir/src.md" "$dir/home/.agent/RULES.md" || fail "absent destination is not copied"
   rm -rf "$dir"
 }
@@ -29,7 +29,7 @@ test_copied_file_is_writable_even_if_source_is_read_only() {
   local dir
   dir="$(new_workspace)"
   chmod 444 "$dir/src.md"
-  bash "$SCRIPT" "$dir/src.md" "$dir/RULES.md" >/dev/null
+  bash "$SCRIPT" "$dir/RULES.md" "$dir/src.md" >/dev/null
   [ -w "$dir/RULES.md" ] || fail "copied file is not writable"
   chmod 644 "$dir/src.md"
   rm -rf "$dir"
@@ -40,7 +40,7 @@ test_does_nothing_when_destination_is_identical() {
   dir="$(new_workspace)"
   cp "$dir/src.md" "$dir/RULES.md"
   chmod 600 "$dir/RULES.md"
-  output="$(bash "$SCRIPT" "$dir/src.md" "$dir/RULES.md")"
+  output="$(bash "$SCRIPT" "$dir/RULES.md" "$dir/src.md")"
   [ -z "$output" ] || fail "identical destination produces output: $output"
   [ -n "$(find "$dir/RULES.md" -perm 600)" ] || fail "identical destination is rewritten"
   rm -rf "$dir"
@@ -51,7 +51,7 @@ test_keeps_and_shows_diff_when_destination_differs() {
   dir="$(new_workspace)"
   printf 'local only rule\n' >"$dir/RULES.md"
   status=0
-  output="$(bash "$SCRIPT" "$dir/src.md" "$dir/RULES.md")" || status=$?
+  output="$(bash "$SCRIPT" "$dir/RULES.md" "$dir/src.md")" || status=$?
   [ "$status" -eq 0 ] || fail "differing destination exits with $status"
   [ "$(cat "$dir/RULES.md")" = "local only rule" ] || fail "differing destination is overwritten"
   case "$output" in
@@ -61,7 +61,18 @@ test_keeps_and_shows_diff_when_destination_differs() {
   rm -rf "$dir"
 }
 
+test_joins_sources_with_a_newline_between() {
+  local dir
+  dir="$(new_workspace)"
+  printf 'agent specific rules\n' >"$dir/agent.md"
+  bash "$SCRIPT" "$dir/RULES.md" "$dir/src.md" "$dir/agent.md" >/dev/null
+  [ "$(cat "$dir/RULES.md")" = $'rules from dotfiles\n\nagent specific rules' ] \
+    || fail "sources are not joined with a newline: $(cat "$dir/RULES.md")"
+  rm -rf "$dir"
+}
+
 test_copies_when_destination_is_absent
+test_joins_sources_with_a_newline_between
 test_copied_file_is_writable_even_if_source_is_read_only
 test_does_nothing_when_destination_is_identical
 test_keeps_and_shows_diff_when_destination_differs

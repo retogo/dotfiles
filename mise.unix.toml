@@ -1,0 +1,27 @@
+# macOS / Linux で共通の最小構成。devcontainer はこれだけで、シェルの設定と最低限のツールを揃える。
+# .miserc.toml の auto_env により、unix 系の OS でだけ mise.toml に重ねて読まれる。
+# コンテナの外（macOS・VM）では install.sh が mise.workstation.toml も重ねる。
+# 管理先の判定規則は CLAUDE.md「パッケージの管理先」を参照。
+
+# mise activate は shell/zshrc に書く
+[bootstrap.mise_shell_activate]
+zsh = false
+
+[dotfiles]
+"~/.zshenv" = "shell/zshenv"
+"~/.zprofile" = "shell/zprofile"
+"~/.zshrc" = "shell/zshrc"
+"~/.gitconfig" = "config/.gitconfig"
+"~/.gitignore_global" = "config/.gitignore_global"
+"~/.config/mise/config.toml" = "config/mise/config.toml"
+# npm・bun・uv に公開から 7 日未満の版を入れさせない。コンテナのイメージにある node や python にも効かせる
+"~/.npmrc" = "config/.npmrc"
+"~/.bunfig.toml" = "config/bunfig.toml"
+"~/.config/uv/uv.toml" = "config/uv/uv.toml"
+"~/.config/starship.toml" = "config/starship.toml"
+"~/.config/lazygit/config.yml" = "config/lazygit/config.yml"
+"~/.config/fresh/config.json" = "config/fresh/config.json"
+"~/.config/fresh/themes/github-dark.json" = "config/fresh/themes/github-dark.json"
+# Fresh は packages/ 直下のフォルダをプラグインとして読み込む。本体と lib/ の相対 import を
+# 解決させるため、ディレクトリごと配る
+"~/.config/fresh/plugins/packages/markdown-extras" = "config/fresh/plugins/packages/markdown-extras"

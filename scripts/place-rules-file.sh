@@ -1,19 +1,31 @@
 #!/usr/bin/env bash
-# エージェントの rules ファイルを配置する。手元のファイルは上書きしない
+# エージェントの rules ファイルを、ソースを改行 1 つで区切ってつなげた内容で配置する。
+# 手元のファイルは上書きしない
+# 使い方: place-rules-file.sh <配置先> <ソース>...
 set -euo pipefail
 
-# nix store の読み取り専用の権限を引き継がず、エージェントやツールが書き換えられるようにする
+# ソースの権限を引き継がず、エージェントやツールが書き換えられるようにする
 readonly PLACED_FILE_MODE=644
 
-src="$1"
-dst="$2"
+dst="$1"
+shift
+
+rules="$(mktemp)"
+trap 'rm -f "$rules"' EXIT
+
+separator=""
+for src in "$@"; do
+  printf '%s' "$separator" >>"$rules"
+  cat "$src" >>"$rules"
+  separator=$'\n'
+done
 
 if [ -e "$dst" ]; then
-  cmp -s "$src" "$dst" && exit 0
+  cmp -s "$rules" "$dst" && exit 0
   echo "$dst は dotfiles の内容と異なるため上書きしない。差分（- 手元 / + dotfiles）:"
-  diff -u "$dst" "$src" || true
+  diff -u "$dst" "$rules" || true
   exit 0
 fi
 
 mkdir -p "$(dirname "$dst")"
-install -m "$PLACED_FILE_MODE" "$src" "$dst"
+install -m "$PLACED_FILE_MODE" "$rules" "$dst"

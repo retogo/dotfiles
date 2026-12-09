@@ -1,0 +1,45 @@
+# 開発環境（macOS・VM）のツール。mise.workstation.toml が ~/.config/mise/conf.d/ に配り、
+# config.toml（最小構成）に重ねて読ませる。
+# 管理先の判定規則は CLAUDE.md「パッケージの管理先」を参照。
+# 更新時は mise ls-remote <tool> で候補を確認する。
+[settings]
+# 各リポジトリの rust-toolchain.toml を読む。読まないと下の rust の版を RUSTUP_TOOLCHAIN で
+# 強制し、rust-toolchain.toml より優先されてしまう
+idiomatic_version_file_enable_tools = ["rust"]
+
+[tools]
+# Languages & Runtimes
+node = "26.15.0"
+bun = "1.4.5"
+python = "3.15.2"
+go = "1.27.5"
+# rustup が無ければ mise が入れる
+rust = "1.100.1"
+
+# Dev Tools
+uv = "0.13.5"
+gh = "2.103.3"
+glab = "1.126.0"
+micro = "2.0.15"
+zellij = "0.45.1"
+dotenvx = "2.38.2"
+devcontainer-cli = "0.89.0"
+codegraph = "1.6.2"
+firebase = "15.34.1"
+gcloud = "591.0.0"
+# hf コマンド
+"pipx:huggingface_hub" = "2.4.0"
+terraform = "1.16.2"
+# llama.cpp のバイナリは b<番号> の pre-release にしか付かず ls-remote には出ないため、
+# gh release list -R ggml-org/llama.cpp で選ぶ。
+"llama.cpp" = "b11320"
+# Google Colab のランタイムを操作する CLI（colab コマンド）
+"pipx:google-colab-cli" = "0.8.0"
+# mise.toml の mas:（Mac App Store のアプリ）が使う
+mas = { version = "7.0.0", os = ["macos"] }
+
+# Linter / Formatter
+dprint = "0.64.1"
+
+# CLI Utilities
+jq = "1.8.2"

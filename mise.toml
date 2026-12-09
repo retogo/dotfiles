@@ -1,0 +1,26 @@
+# 全 OS 共通の mise bootstrap の宣言。デスクトップアプリを OS ごとのパッケージマネージャーで入れる。
+# 開発環境（macOS / Linux）の宣言は mise.unix.toml・mise.workstation.toml に置く。
+# 版は固定せず、各アプリの自動更新に任せる
+
+# 手で入れたアプリが配布物と同じ中身なら、置き換えずにそのまま管理下に入れる
+[bootstrap.brew]
+adopt = true
+
+[bootstrap.packages]
+# macOS（cask は /Applications に置く）
+"brew-cask:google-chrome" = { os = "macos" }
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:spotify" = { os = "macos" }
+"brew-cask:claude" = { os = "macos" }
+"brew-cask:chatgpt" = { os = "macos" }
+# macOS の Mac App Store のアプリ。キーは App Store の ID。App Store へのサインインが要る
+"mas:497799835" = { os = "macos" } # Xcode
+"mas:539883307" = { os = "macos" } # LINE
+
+# Windows（開発には使わない）
+"winget:Anthropic.Claude" = { os = "windows" }
+"winget:OpenAI.ChatGPT" = { os = "windows" }
+"winget:Valve.Steam" = { os = "windows" }
+"winget:EpicGames.EpicGamesLauncher" = { os = "windows" }
+"winget:Ubisoft.Connect" = { os = "windows" }
+"winget:NexusMods.Vortex" = { os = "windows" }

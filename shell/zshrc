@@ -1,0 +1,22 @@
+source "${${(%):-%x}:A:h}/common.sh"
+
+autoload -U compinit && compinit
+
+HISTSIZE=10000
+SAVEHIST=10000
+HISTFILE="$HOME/.zsh_history"
+setopt HIST_FCNTL_LOCK HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
+setopt NO_APPEND_HISTORY NO_EXTENDED_HISTORY NO_HIST_EXPIRE_DUPS_FIRST
+setopt NO_HIST_FIND_NO_DUPS NO_HIST_IGNORE_ALL_DUPS NO_HIST_SAVE_NO_DUPS
+
+if [[ $TERM != dumb ]]; then
+  eval "$(starship init zsh)"
+fi
+
+eval "$(mise activate zsh)"
+
+alias lg=lazygit
+
+if [[ $OSTYPE == darwin* ]]; then
+  source "${${(%):-%x}:A:h}/darwin.sh"
+fi

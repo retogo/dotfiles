@@ -1,78 +1,30 @@
 #!/bin/bash
 set -euo pipefail
 
-# Nix を PATH に反映 (既にインストール済みなら)
-if [ -f /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
-  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-fi
-
-# Nix のインストール (未インストール時のみ)
-if ! command -v nix &>/dev/null; then
-  curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --no-confirm
-  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-fi
-
-# home-manager の適用
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+readonly JQ_VERSION=1.8.2
 
-CONFIG="darwin"
-if [ "$(uname)" != "Darwin" ]; then
-  if grep -qi microsoft /proc/version 2>/dev/null; then
-    CONFIG="wsl2"
-  else
-    CONFIG="linux"
-  fi
-fi
-
-# flake.nix が $USER / $HOME を builtins.getEnv で参照するため --impure が必要
-nix run home-manager -- switch --flake "${DOTFILES_DIR}#${CONFIG}" -b backup --impure
-
-# mise 管理のランタイム（config/mise/config.toml）を実体化する。
-# [env] の SSL_CERT_FILE は http:cacert のインストール先を指すため、未インストールのまま
-# 他のツールを入れると uv などが CA を読めず TLS 検証に失敗する。CA バンドルを先に入れる
-"$HOME/.nix-profile/bin/mise" install http:cacert
-"$HOME/.nix-profile/bin/mise" install
-
-# コーディングエージェントは更新が速く各自の auto update に任せるため、Nix / mise 管理外で
-# 公式のネイティブインストーラーから ~/.local/bin に入れる (未インストール時のみ)。
-# ~/.local/bin を先に PATH に入れておき、インストーラーが ~/.zshrc (Nix store への
-# 読み取り専用 symlink) に PATH を追記しようとするのを防ぐ
 export PATH="$HOME/.local/bin:$PATH"
 
-# Claude Code
-if ! command -v claude &>/dev/null; then
-  curl -fsSL https://claude.ai/install.sh | bash
+# mise のインストール (未インストール時のみ)。~/.local/bin に入る
+if ! command -v mise &>/dev/null; then
+  curl -fsSL https://mise.run | sh
 fi
 
-# Codex CLI (CODEX_NON_INTERACTIVE: インストール後の "Start Codex now?" を出さない)
-if ! command -v codex &>/dev/null; then
-  curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
-fi
+cd "$DOTFILES_DIR"
 
-# Antigravity CLI (コマンド名: agy)
-if ! command -v agy &>/dev/null; then
-  curl -fsSL https://antigravity.google/cli/install.sh | bash
-fi
+# コンテナ（devcontainer）では最小構成、それ以外では mise.workstation.toml を重ねる
+MISE_ENV="$(bash scripts/bootstrap-env.sh)"
+export MISE_ENV
 
-# grokbuild（コマンド名: grok）。SHELL を sh にして Nix 管理の .zshrc への追記を防ぐ。
-if ! command -v grok &>/dev/null; then
-  curl -fsSL https://x.ai/cli/install.sh | SHELL=/bin/sh bash
-fi
+mise trust
 
-# musecode（コマンド名: muse）
-if ! command -v muse &>/dev/null; then
-  curl -fsSL https://dev.meta.ai/install.sh | MUSE_NO_MODIFY_PATH=1 bash
-fi
+# symlink を張る先にある実ファイルは apply が置き換えないため、先に .backup へ退避する。
+# 新しいマシンには jq がまだ無いので、mise x でその場で使う
+mise dotfiles status --json \
+  | mise x "jq@$JQ_VERSION" -- jq -r '.files[] | select(.state | startswith("differs")) | .target' \
+  | bash scripts/backup-conflicting-dotfiles.sh
 
-# zsh をログインシェルに設定 (Linux/WSL のみ)
-if [ "$(uname)" != "Darwin" ]; then
-  NIX_ZSH="$HOME/.nix-profile/bin/zsh"
-  if [ -x "$NIX_ZSH" ]; then
-    if ! grep -qxF "$NIX_ZSH" /etc/shells; then
-      echo "$NIX_ZSH" | sudo tee -a /etc/shells >/dev/null
-    fi
-    if [ "$(getent passwd "$USER" | cut -d: -f7)" != "$NIX_ZSH" ]; then
-      chsh -s "$NIX_ZSH"
-    fi
-  fi
-fi
+# ~/.config/mise/ のツールの宣言を先に配り、bootstrap がツールを入れる段で読めるようにする
+mise dotfiles apply --yes
+mise bootstrap --yes

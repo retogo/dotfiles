@@ -1,37 +1,11 @@
+# 最小構成（devcontainer を含む全 unix 環境）のツール。開発環境の残りは workstation.toml。
 # 管理先の判定規則は CLAUDE.md「パッケージの管理先」を参照。
 # 更新時は mise ls-remote <tool> で候補を確認する。
-[vars]
-# curl.se が配る Mozilla の CA バンドルの日付。https://curl.se/docs/caextract.html で選び、
-# checksum は https://curl.se/ca/cacert-<日付>.pem.sha256 の値に揃える。
-cacert = "2026-10-20"
-
 [tools]
-node = "24.22.1"
-bun = "1.4.2"
-java = "temurin-21.0.12+101.0.LTS"
-
-# 以下は nixpkgs にもあるが binary cache に無く、ソースビルドを避けるため mise で取る。
-# terraform は unfree のため cache に入らない。TLS を終端するプロキシ配下では
-# go のモジュール取得が検証に失敗し、ビルド自体が通らない。
-terraform = "1.16.2"
-opencode = "1.18.30"
-# llama.cpp は x86_64-linux の cache に無い。バイナリは b<番号> の pre-release にしか
-# 付かず ls-remote には出ないため、gh release list -R ggml-org/llama.cpp で選ぶ。
-"llama.cpp" = "b11320"
-# Google Colab のランタイムを操作する CLI（colab コマンド）。PyPI 配布で nixpkgs に無い。
-"pipx:google-colab-cli" = "0.8.0"
-# Python の C 拡張コンパイラ（cython / cythonize コマンド）。判定規則の nix search に掛からない。
-"pipx:cython" = "3.3.1"
-# CA バンドルは nixpkgs の cacert にもあるが、Mozilla が CA を外してから
-# nixpkgs-unstable に届くまで遅れるため、curl.se の版を取る。
-"http:cacert" = { version = "{{vars.cacert}}", url = "https://curl.se/ca/cacert-{{version}}.pem", checksum = "sha256:796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe" }
-# textlint-check skill が uv run で呼ぶ natural-japanese の lint.py。PATH に通すツールではなく、
-# tag の tarball を展開した skills/natural-japanese/scripts/ を mise where で引く。
-"http:natural-japanese" = { version = "1.6.0", url = "https://github.com/coji/natural-japanese/archive/refs/tags/v{{version}}.tar.gz", checksum = "sha256:4e1258f942e57fbe845fdc98f42227ecaf8f09ed033e17e0e9d22329a098c290" }
-
-[env]
-# OpenSSL で検証するツール（Python・uv、nix の curl / git など）の CA を上の版に揃える。
-# nix の OpenSSL は SSL_CERT_FILE より NIX_SSL_CERT_FILE を優先するため両方を指す。
-# Node はどちらも読まず、本体に同梱した CA を使う。
-SSL_CERT_FILE = "{{env.HOME}}/.local/share/mise/installs/http-cacert/{{vars.cacert}}/cacert-{{vars.cacert}}.pem"
-NIX_SSL_CERT_FILE = "{{env.SSL_CERT_FILE}}"
+starship = "1.27.0"
+fzf = "0.74.5"
+ghq = "1.10.1"
+lazygit = "0.66.2"
+delta = "0.20.1"
+# EDITOR に使う
+"github:sinelaw/fresh" = "0.5.4"

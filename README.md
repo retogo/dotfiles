@@ -1,8 +1,10 @@
 # dotfiles
 
-Nix flake + home-manager による開発環境管理。言語ランタイムなど一部のツールは mise で管理する。
+mise（`mise bootstrap`）による環境管理。macOS と Linux の VM は開発環境の全部を、devcontainer はシェルの設定と最低限のツールを、Windows はデスクトップアプリだけを揃える。
 
 ## セットアップ
+
+### macOS / Linux
 
 ```sh
 git clone https://github.com/retogo/dotfiles.git
@@ -10,57 +12,66 @@ cd dotfiles
 ./install.sh
 ```
 
-`install.sh` は次の順に実行する。
+前提は git と curl だけ。`install.sh` は次の順に実行する。
 
-1. Nix が無ければインストールする
-2. OS を判定して `darwin` / `linux` のいずれかの configuration を home-manager で適用する
-3. `mise install` で mise 管理のツールを取得する（`SSL_CERT_FILE` が指す CA バンドルを先に入れる）
-4. コーディングエージェント（Claude Code / Codex / Antigravity CLI / grokbuild / musecode）が無ければ公式のネイティブインストーラーで `~/.local/bin` に入れる
+1. mise が無ければ `~/.local/bin` にインストールする
+2. コンテナの中なら最小構成、それ以外なら開発環境の全部（workstation）を選ぶ
+3. このディレクトリの設定を trust し、symlink を張る先に既にある実ファイルを `<名前>.backup` に退避してから、`mise dotfiles apply` で設定ファイルの symlink を張る
+4. `mise bootstrap` で揃える。最小構成はツールだけ、workstation はデスクトップアプリ・OS パッケージ・ログインシェル・ツール・npm パッケージ・エージェントの rules・コーディングエージェントまで
 
-`home.username` と `home.homeDirectory` は flake 評価時に環境変数 `$USER` / `$HOME` から取得するため、`--impure` 付きで実行される（`install.sh` 内で指定済み）。
+workstation の Linux では、OS パッケージの導入とログインシェルの変更で sudo のパスワードを求める。macOS の Mac App Store のアプリ（Xcode・LINE）は、App Store にサインインしておく必要がある。
 
-直接コマンドで実行する場合:
+適用後に、git の名前とメールアドレスを設定し、GitHub にログインする。`~/.gitconfig` はこのリポジトリへの symlink なので、`--global` ではなく `~/.gitconfig.local` に書く。
 
 ```sh
-home-manager switch --flake .#darwin --impure   # macOS
-home-manager switch --flake .#linux  --impure   # Linux
-mise install http:cacert   # SSL_CERT_FILE が指す CA バンドルを先に入れる
-mise install
+git config --file ~/.gitconfig.local user.name <名前>
+git config --file ~/.gitconfig.local user.email <メールアドレス>
+gh auth login
 ```
+
+GitHub への push と pull は、`.gitconfig` の credential helper が `gh` のトークンを使う。`gh auth setup-git` は実行しない。
+
+### Windows
+
+開発には使わないため、デスクトップアプリだけを揃える。PowerShell で実行する。
+
+```powershell
+git clone https://github.com/retogo/dotfiles.git
+cd dotfiles
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Windows の既定の実行ポリシーはスクリプトの実行を許さないため、このコマンドの間だけ許可して実行する。
+
+mise が無ければ winget で入れ、`mise bootstrap` で `mise.toml` のアプリを入れる。
 
 ## 設定の変更
 
-1. `home/` / `shell/` / `config/` / `npm/` のファイルを編集
+1. `mise.toml` / `mise.unix.toml` / `mise.workstation.toml` / `shell/` / `config/` / `npm/` のファイルを編集
 2. `npm/package.json` を編集した場合は `npm install --package-lock-only --prefix npm` で `package-lock.json` を再生成する
-3. 新規ファイルを追加した場合は `git add` する（flake は未追跡ファイルを無視する）
-4. `./install.sh` で再適用
+3. `./install.sh`（Windows は上の PowerShell のコマンド）で再適用する。設定ファイルの中身だけを変えたなら、symlink 先が変わるので再適用は不要
 
 ## 構成
 
-| パス                      | 内容                                                 |
-| ------------------------- | ---------------------------------------------------- |
-| `flake.nix`               | エントリポイント。darwin / linux の出し分け          |
-| `home/common.nix`         | 共通パッケージ・zsh 設定・設定ファイルの配置         |
-| `home/darwin.nix`         | macOS 固有設定                                       |
-| `home/linux.nix`          | Linux 固有設定                                       |
-| `shell/common.sh`         | 共通シェル関数                                       |
-| `shell/darwin.sh`         | macOS 固有のシェル設定                               |
-| `shell/darwin-profile.sh` | macOS のログイン時設定                               |
-| `config/`                 | `~` / `~/.config` に配る設定ファイルの実体           |
-| `config/mise/config.toml` | mise で管理するツールの版                            |
-| `npm/`                    | `~/.npm-global` に展開する npm パッケージと lockfile |
+| パス                      | 内容                                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `mise.toml`               | 全 OS 共通の宣言。デスクトップアプリ                                                |
+| `mise.unix.toml`          | macOS / Linux の最小構成。シェルと git の設定などの配置                            |
+| `mise.workstation.toml`   | 開発環境の残り。OS パッケージ・ログインシェル・設定ファイルの配置・bootstrap task    |
+| `config/mise/`            | mise で管理するツールの版（`config.toml` が最小構成、`workstation.toml` が残り）     |
+| `config/`                 | `~` / `~/.config` に配る設定ファイルの実体                                          |
+| `shell/`                  | zsh の設定（`.zshenv` / `.zprofile` / `.zshrc` とシェル関数）                       |
+| `npm/`                    | `~/.npm-global` に展開する npm パッケージと lockfile                                |
+| `scripts/`                | 段階の判定・rules ファイルの配置・コーディングエージェントのインストール            |
 
 ## パッケージの追加
 
-パッケージの種類によって宣言先が `config/mise/config.toml` / `home/common.nix` / `npm/package.json` に分かれる。判定規則は [CLAUDE.md](CLAUDE.md) の「パッケージの管理先」に従う。
+パッケージの種類によって宣言先が `config/mise/` / `mise.toml` / `mise.workstation.toml` / `npm/package.json` に分かれる。判定規則は [CLAUDE.md](CLAUDE.md) の「パッケージの管理先」に従う。
 
 ## devcontainer
 
-VS Code の設定に以下を追加すると、コンテナ起動時に自動適用される:
+devcontainer CLI に dotfiles のリポジトリを渡すと、コンテナ起動時に最小構成が自動適用される（`install.sh` は既定で実行される）:
 
-```json
-{
-  "dotfiles.repository": "retogo/dotfiles",
-  "dotfiles.installCommand": "./install.sh"
-}
+```sh
+devcontainer up --workspace-folder . --dotfiles-repository https://github.com/retogo/dotfiles.git
 ```

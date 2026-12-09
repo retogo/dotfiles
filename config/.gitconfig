@@ -28,5 +28,11 @@
 [ghq]
 	root = ~/git
 
+# GitHub の認証を gh に任せる設定。workstation でだけ配る。devcontainer では無いので読み飛ばし、
+# ホストから渡された認証をそのまま使う
+[include]
+	path = ~/.config/git/gh.gitconfig
+
+# 名前とメールアドレスなどマシン固有の設定。無ければ読み飛ばす
 [include]
 	path = ~/.gitconfig.local

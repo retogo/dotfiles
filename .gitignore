@@ -15,10 +15,6 @@ __MACOSX/
 *.pem
 *.key
 
-# Nix
-result
-result-*
-
 # npm (node_modules のみ。package-lock.json は commit する)
 npm/node_modules
 

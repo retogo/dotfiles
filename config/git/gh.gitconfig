@@ -1,0 +1,8 @@
+# GitHub の認証は gh auth login のトークンを使う。空の helper で OS 既定の osxkeychain を打ち消す。
+# gh があるコンテナの外（workstation）でだけ配り、config/.gitconfig が include する
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential

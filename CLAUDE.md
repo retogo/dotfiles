@@ -2,114 +2,125 @@
 
 ## このリポジトリについて
 
-Nix flake + home-manager によるdotfiles管理。シェル設定・パッケージを宣言的に管理する。
+mise（`mise bootstrap`）によるdotfiles管理。環境ごとに揃える範囲を分けて宣言する。
+
+| 環境                | 揃えるもの                                           | 読む宣言                                              |
+| ------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| macOS・Linux の VM  | 開発環境の全部（workstation）とデスクトップアプリ    | `mise.toml` + `mise.unix.toml` + `mise.workstation.toml` |
+| devcontainer        | シェルの設定と最低限のツール（最小構成）             | `mise.toml` + `mise.unix.toml`                        |
+| Windows             | デスクトップアプリだけ（開発には使わない）           | `mise.toml`                                           |
+
+WSL は開発に使わない。ローカルの GPU で処理するために使うことになったら、VM と同じ workstation として扱う。
 
 ## 構成
 
 ```
-flake.nix              # エントリポイント。darwin/linux/wsl2 の homeConfigurations を定義
-home/
-  common.nix           # 共通パッケージ + zsh 設定（programs.zsh）
-  darwin.nix           # macOS 固有（profileExtra, initContent, ghostty）
-  linux.nix            # Linux 固有（最小限、将来用）
-  wsl2.nix             # WSL2 固有（linux.nix に重ねる。wsl-open, BROWSER）
+mise.toml              # 全 OS 共通の bootstrap の宣言。デスクトップアプリ（brew-cask / mas / winget）
+mise.unix.toml         # macOS / Linux の最小構成。シェルと git の設定などの dotfiles
+mise.workstation.toml  # 開発環境の残り。OS パッケージ・ログインシェル・dotfiles・bootstrap task
+.miserc.toml           # auto_env を有効にし、mise.unix.toml を unix 系の OS でだけ読ませる
+install.sh             # macOS / Linux の入口。mise を入れて mise bootstrap を実行する
+install.ps1            # Windows の入口。winget で mise を入れて mise bootstrap を実行する
 config/                # 配布する設定ファイルの実体
-  mise/config.toml     # mise が管理するツールの版（node / bun / java と、binary cache に無いもの、CA バンドル、skill が呼ぶスクリプト）
+  mise/config.toml     # ~/.config/mise/config.toml。最小構成のツールの版
+  mise/workstation.toml  # ~/.config/mise/conf.d/workstation.toml。開発環境の残りのツールの版
   .npmrc               # min-release-age=7 を強制する
-  .textlintrc.json     # textlint のルールセット
-  .gitconfig           # .gitignore_global と対
+  bunfig.toml          # bun にも公開から 7 日の制限をかける
+  .gitconfig           # .gitignore_global と対。名前とメールアドレスは ~/.gitconfig.local から読む
+  git/gh.gitconfig     # GitHub の認証を gh に任せる。workstation でだけ配り、.gitconfig が include する
   claude/              # statusline
   agy/                 # Antigravity CLI の statusline。テストは `bash config/agy/statusline.test.sh`
   codex/               # ~/.codex/config.toml の見本（Codex が書き込むため配布しない）
-  agents/              # エージェントの rules。common.md に各エージェント固有の部分をつなげて生成し、
+  agents/              # エージェントの rules。common.md に各エージェント固有の部分をつなげて、
                        # 手元に無いときだけコピーする。異なるときは差分だけを表示する
-  ghostty/ tmux/ zellij/ lazygit/ dprint/ uv/ starship.toml
+  ghostty/ zellij/ lazygit/ dprint/ uv/ starship.toml
   fresh/               # Fresh の設定・テーマと自作プラグイン（plugins/packages/markdown-extras）
 shell/
+  zshenv zprofile zshrc  # ~/.zshenv ~/.zprofile ~/.zshrc の実体
+  env.sh               # PATH と環境変数
   common.sh            # 共通シェル関数（cdp, cdw, メモ関数群）
-  darwin.sh            # macOS 固有の initContent（Docker, uuidgen）
-  darwin-profile.sh    # macOS 固有の profileExtra（Homebrew, Obsidian PATH）
+  darwin.sh            # macOS 固有の .zshrc（Docker, uuidgen）
+  darwin-profile.sh    # macOS 固有の .zprofile（Homebrew, Obsidian PATH）
 npm/
-  package.json         # npm パッケージの宣言。switch 時に ~/.npm-global へ npm ci で展開
+  package.json         # npm パッケージの宣言。bootstrap task が ~/.npm-global へ npm ci で展開
   package-lock.json    # 上記の推移的依存の固定。npm install で再生成する
 scripts/
+  bootstrap-env.sh     # コンテナの外でだけ workstation を選ぶ。テストは `bash scripts/bootstrap-env.test.sh`
+  backup-conflicting-dotfiles.sh  # symlink を張る先の実ファイルを .backup に退避する。
+                       # テストは `bash scripts/backup-conflicting-dotfiles.test.sh`
   place-rules-file.sh  # rules ファイルの配置。テストは `bash scripts/place-rules-file.test.sh`
+  install-agents.sh    # コーディングエージェントのネイティブインストール
 ```
 
-## ビルド・適用
-
-`install.sh` 経由で実行する（OS 判定 + `--impure` を自動付与）。Linux では `/proc/version` に `microsoft` があれば `wsl2`、なければ `linux` を選び、Nix の zsh をログインシェルに設定する:
+## 適用
 
 ```sh
-./install.sh
+./install.sh      # macOS / Linux
+powershell -ExecutionPolicy Bypass -File .\install.ps1   # Windows
 ```
 
-`install.sh` は switch に加えて `mise install` と、未インストールのコーディングエージェントのネイティブインストールまで実行する。直接実行する場合は switch だけなので、mise 管理のランタイムを実体化するには続けて `mise install` が要る。`[env]` の `SSL_CERT_FILE` は `http:cacert` のインストール先を指すため、初回は `mise install http:cacert` を先に実行する（未インストールのままだと uv などが TLS 検証に失敗する）。
+`install.sh` は mise が無ければ `~/.local/bin` に入れ、`scripts/bootstrap-env.sh` で段階を選ぶ。コンテナ（`/.dockerenv` か `/run/.containerenv` がある）では `MISE_ENV` を空にして最小構成に、それ以外では `MISE_ENV=workstation` にして `mise.workstation.toml` を重ねる。続けてこのディレクトリの設定を trust し、symlink を張る先にある実ファイルを `scripts/backup-conflicting-dotfiles.sh` で `<名前>.backup` に退避してから、`mise dotfiles apply` と `mise bootstrap` を実行する。mise は実ファイルを `--force` なしでは置き換えず、`--force` では退避せずに消すため。workstation の bootstrap は次の順に進む。
 
-```sh
-home-manager switch --flake .#darwin --impure   # macOS
-home-manager switch --flake .#linux  --impure   # Linux
-home-manager switch --flake .#wsl2   --impure   # WSL2
-mise install http:cacert   # SSL_CERT_FILE が指す CA バンドルを先に入れる
-mise install
-```
+1. `mas` を入れてから、`[bootstrap.packages]` のデスクトップアプリと OS パッケージを入れる（Linux は sudo を求める）
+2. `[dotfiles]` の symlink を張る
+3. ログインシェルを `/bin/zsh` にする
+4. ツールを入れる
+5. `[tasks.bootstrap]` を実行する（`npm ci`、rules の配置、エージェントのインストール）
 
-新しいファイルを追加したら `git add` してからビルドすること（flake は未追跡ファイルを無視する）。
+最小構成は上の 2 と 4 だけで、devcontainer の起動ごとに数十秒で終わる。
+
+`mise dotfiles apply` を先に実行するのは、bootstrap がツールを入れる段で `~/.config/mise/` の宣言を読めるようにするため。設定ファイルだけを配り直すなら `MISE_ENV=workstation mise dotfiles apply` でよい。`MISE_ENV` を付けないと最小構成の分しか配らない。
 
 ## 設計方針
 
 - シェルは zsh に統一（bash 設定は不要）
-- `.zshrc` / `.zshenv` / `.zprofile` は全て home-manager が Nix store への symlink として管理。手動 symlink は使わない
-- シェル設定は `programs.zsh` の各オプションで管理し、実際のシェルスクリプトは `shell/` ディレクトリに分離
-- 環境固有の設定は `home/{darwin,linux,wsl2}.nix` + `shell/{darwin,darwin-profile}.sh` で分離
-- `initExtra` は非推奨。`initContent` を使うこと（`lib.mkBefore` / `lib.mkAfter` で順序制御）
-- unfree パッケージを入れる場合は `flake.nix` に `allowUnfreePredicate` を足して明示的に許可する（現在は該当なし）
-- `home.username` / `home.homeDirectory` はリポジトリに固定値を含めず、`flake.nix` で `builtins.getEnv "USER"` / `"HOME"` から取得する。これにより `--impure` 評価が必須になる
+- `.zshrc` / `.zshenv` / `.zprofile` は `shell/` への symlink。実体の中で `${${(%):-%x}:A:h}` から `shell/` を引き、他のスクリプトを読む
+- `shell/` は最小構成でも動くように書く。workstation にしか無いコマンドに頼る設定は、コマンドがあるときだけ有効にする
+- symlink の先はこのリポジトリなので、インストーラーが `~/.zshrc` に追記すると作業ツリーが変わる。`scripts/install-agents.sh` は各インストーラーに追記させないよう環境変数を渡し、止める手段の無い Antigravity CLI のインストーラーは捨てる HOME で実行する
+- `git config --global` と `gh auth setup-git` は symlink をたどって `config/.gitconfig` を書き換える。名前とメールアドレスは `git config --file ~/.gitconfig.local` で書き、GitHub の認証は workstation で配る `config/git/gh.gitconfig` の `gh auth git-credential` に任せる（`gh auth login` だけでよい）。devcontainer には gh が無いので配らず、ホストから渡された認証を使う
+- シェルの中の OS ごとの違いは `$OSTYPE` で実行時に判定する。設定ファイルの出し分けは `[dotfiles]` の `variants` で行う
+- mise の shell 統合は `shell/zshrc` に書く。`[bootstrap.mise_shell_activate]` は無効にしている
 
 ## パッケージの管理先
 
 追加するパッケージをどこで宣言するかは、上から順に機械的に判定する。裁量で判断しない。
 
-| # | 条件              | 管理先                                                 |
-| - | ----------------- | ------------------------------------------------------ |
-| 1 | node / bun / java | `config/mise/config.toml`                              |
-| 2 | nixpkgs にある    | `home/common.nix` の `home.packages`                   |
-| 3 | npm パッケージ    | `npm/package.json`                                     |
-| 4 | 上記以外          | `config/mise/config.toml`（`http` / `github` backend） |
+| # | 条件                                                         | 管理先                                                                     |
+| - | ------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| 1 | デスクトップアプリ                                           | `mise.toml` の `[bootstrap.packages]`（`brew-cask:` / `mas:` / `winget:`） |
+| 2 | 他のパッケージと `node_modules` を共有する npm パッケージ     | `npm/package.json`                                                         |
+| 3 | `mise registry <pkg>` に同じプロジェクトがある               | mise の `[tools]`（registry 名で書く）                                     |
+| 4 | npm パッケージ                                               | `npm/package.json`                                                         |
+| 5 | PyPI パッケージ                                              | mise の `[tools]`（`pipx:`）                                               |
+| 6 | GitHub Releases に build 済みバイナリがある                  | mise の `[tools]`（`github:`）                                             |
+| 7 | 上記以外                                                     | `mise.workstation.toml` の `[bootstrap.packages]`（OS のパッケージマネージャー） |
 
-- 1 が例外なのは、これらの言語自身がバージョン切り替え機構を持たないため。go は `GOTOOLCHAIN`、rust は `rustup` + `rust-toolchain.toml`、python は `uv` が `requires-python` を解決するので、Nix に置く
-- 2 の判定は `nix search nixpkgs --json "^<pkg>$"` で確認する（ヒットすれば nixpkgs にある）
-- 2 でも上流から nixpkgs への反映の遅れが問題になるもの（CA バンドル）は 4 に落とす。失効させた CA が手元に残る期間を、nixpkgs の更新待ちで延ばさないため
-- 2 でも binary cache に無いものは 4 に落とす。cache の有無は `nix build '.#homeConfigurations.<darwin|linux>.activationPackage' --impure --dry-run` で確認し、`will be built` に出るものが該当する（unfree は Hydra がビルドしないため常に該当）。cache は system ごとに別なので darwin と linux の両方を見る。darwin 上からでも linux の dry-run は評価できる
-- ソースビルドを避けるのは switch が遅くなるからだけではない。TLS を終端するプロキシ配下では go を使うパッケージのビルドが通らない。darwin の go は `SSL_CERT_FILE` を見ずキーチェーンを読むが、ビルドサンドボックスからは参照できないため、CA を足す方法では解決しない
-- 3 は `home-manager switch` 時に `~/.npm-global` へ `npm ci` で展開され、`~/.npm-global/node_modules/.bin` が PATH に通る。単体 CLI も、textlint のようにプリセットと `node_modules` を共有する必要があるツールチェーンも、ここにまとめる
+- 3・5・6 の mise の `[tools]` は、devcontainer でも使うものを `config/mise/config.toml`（最小構成）に、それ以外を `config/mise/workstation.toml` に置く
+- 1 の macOS は cask を優先し、cask に無い Mac App Store のアプリだけを `mas:`（App Store の数字の ID）で書く。`mas` は App Store へのサインインが要り、mise は `mas` コマンドを自分では入れないため、`config/mise/workstation.toml` の `mas` を `pre-packages` hook で先に入れる
+- 1 の macOS は `[bootstrap.brew]` の `adopt = true` により、手で入れたアプリが配布物と同じ中身なら置き換えずに管理下に入れる
+- 1 の Windows では、開発に使わないため開発用のアプリを宣言しない。Teams など OS に同梱のアプリも宣言しない。mise は winget の宣言による削除（`state = "absent"`）に対応していないため、要らない同梱アプリは `winget uninstall` で手で消す
+- 2 は typescript-language-server と typescript のように、同じ場所に入っている相手を探すもの。mise の `npm:` backend はパッケージごとに別の場所へ入れるため、`npm/package.json` で一緒に入れる
+- 3 は名前だけで判断しない。registry の同名のエントリが別のプロジェクトを指すことがあるので、`mise registry <pkg>` の backend で指す先を確かめる
+- 2・4 は workstation の bootstrap task が `~/.npm-global` へ `npm ci` で展開し、`~/.npm-global/node_modules/.bin` が PATH に通る
 - `npm/package.json` を編集したら `npm install --package-lock-only --prefix npm` で `package-lock.json` を再生成して両方 commit する
-- バージョンはいずれの管理先でも固定する。npm パッケージは min release age 7 日を満たす版のみ採用する
-- `npm` は zsh alias で `aikido-npm`（Safe Chain）にラップされる
-- min release age は `config/.npmrc` の `min-release-age=7` が強制する。7 日未満の版を指定すると `npm install` が `ETARGET ... with a date before <7日前>` で失敗する。safe-chain の `--safe-chain-skip-minimum-package-age` では解除できず、ユーザーが例外を承認したときだけ `--min-release-age=0` を明示的に渡す
-- `npm ci` は resolution をせず lockfile 通りに展開するため min-release-age を見ない。lockfile さえ生成できれば switch の activation（`npm ci --prefix ~/.npm-global`）はこの制約に阻まれない
-- 自前 derivation は持たない。nixpkgs に無いものは mise の backend で解決する
-- コーディングエージェント (Claude Code / Codex / Antigravity CLI / grokbuild / musecode) は上の表の対象外。更新が速く各自の auto update に任せるため、`install.sh` が公式のネイティブインストーラーで `~/.local/bin` に入れる（未インストール時のみ）。`~/.local/bin` は `home.sessionPath` で PATH に通す
+- バージョンは 2〜6 で固定する。1 のデスクトップアプリは各自の自動更新に、7 の OS パッケージは distro の版に従い、固定しない
+- npm パッケージは min release age 7 日を満たす版のみ採用する
+- npm・uv・bun はどれも公開から 7 日未満の版を入れない（`config/.npmrc` の `min-release-age`、`config/uv/uv.toml` の `exclude-newer`、`config/bunfig.toml` の `minimumReleaseAge`）。悪性の版の多くは公開から数日で見つかって消されるため、この待ち時間でサプライチェーン攻撃を避ける
+- min release age は `config/.npmrc` の `min-release-age=7` が強制する。7 日未満の版を指定すると `npm install` が `ETARGET ... with a date before <7日前>` で失敗する。ユーザーが例外を承認したときだけ `--min-release-age=0` を明示的に渡す
+- `npm ci` は resolution をせず lockfile 通りに展開するため min-release-age を見ない。lockfile さえ生成できれば bootstrap task の `npm ci` はこの制約に阻まれない
+- rust は mise が rustup ごと入れる。`idiomatic_version_file_enable_tools = ["rust"]` により各リポジトリの `rust-toolchain.toml` が優先される。go は `GOTOOLCHAIN`、python は `uv` の `requires-python` がプロジェクト単位の版を解決する
+- コーディングエージェント (Claude Code / Codex / Antigravity CLI / grokbuild / musecode) は上の表の対象外。更新が速く各自の auto update に任せるため、`scripts/install-agents.sh` が公式のネイティブインストーラーで `~/.local/bin` に入れる（未インストール時のみ）
+- mise 自体も表の対象外。`install.sh` が `~/.local/bin` に入れ、更新は `mise self-update` で行う
 
 ### mise
 
-- mise 自体は nixpkgs から入れる（`programs.mise`）。Nix が mise を導入する層構造にし、2 系統を並立させない
-- `programs.mise.package` を明示する。既定は `null` で、`null` のままだとシェル統合が生成されない
-- `programs.mise.globalConfig` は空のままにする。設定すると module が `~/.config/mise/config.toml` を生成し、`xdg.configFile` の同名エントリと衝突する
-- `~/.config/mise/config.toml` は store への symlink なので `mise use -g` は使えない。`config/mise/config.toml` を編集して `./install.sh` し直す
+- `~/.config/mise/config.toml` と `~/.config/mise/conf.d/workstation.toml` はリポジトリへの symlink なので、`mise use -g` で書き換えると作業ツリーが変わる。`config/mise/` を直接編集して commit する
 - プロジェクト単位の上書きは各リポジトリの `mise.toml` で行う
-- `mise activate` は対話シェルにしか効かない。非対話プロセスから解決させるため `~/.local/share/mise/shims` を `home.sessionPath` に入れる
+- `mise activate` は対話シェルにしか効かない。非対話プロセスから解決させるため `~/.local/share/mise/shims` を `shell/env.sh` で PATH に入れる
 
 ## 設定ファイルの配置先
 
-実体は `config/` に置き、home 配下のどこに配るかで宣言方法を機械的に決める。
-
-| 配置先          | 宣言                          |
-| --------------- | ----------------------------- |
-| `~/.foo`        | `home.file.".foo".source`     |
-| `~/.config/foo` | `xdg.configFile."foo".source` |
-
-実行ビットが要るものは `executable = true`、ディレクトリ単位で配るものは `recursive = true` を付ける。
+実体は `config/` に置き、`[dotfiles]` に `"<配置先>" = "<実体のパス>"` で宣言する（symlink で配る）。devcontainer でも使うものは `mise.unix.toml` に、それ以外は `mise.workstation.toml` に書く。ディレクトリ単位で配るものはディレクトリを指す。特定の OS だけに配るものは `variants` で配置先を書く。
 
 ## リポジトリ管理外の環境固有設定
 
@@ -117,8 +128,8 @@ mise install
 
 | パス                           | 役割                                                                                                                        |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `~/.config/certs/`             | TLS を終端するプロキシ配下で使う CA。組織の root CA と、mise の CA バンドルに結合した `ca-bundle.crt`、その再生成スクリプト |
-| `/etc/nix/nix.custom.conf`     | nix 自身の通信が使う CA を `ssl-cert-file` で指す。nix-installer が生成するため再インストールで戻る                         |
-| `~/.config/mise/conf.d/*.toml` | mise が読む環境固有の上書き（`NODE_OPTIONS` など）                                                                          |
+| `~/.gitconfig.local`           | git の名前とメールアドレス。リポジトリの `.gitconfig` が最後に読み、無ければ読み飛ばす                                         |
+| `~/.config/certs/`             | TLS を終端するプロキシ配下で使う組織の root CA                                                                              |
+| `~/.config/mise/conf.d/*.toml` | mise が読む環境固有の上書き（`NODE_OPTIONS` など）。`workstation.toml` はリポジトリが配るのでこの名前は使わない             |
 
-`~/.config/mise/config.toml` は store への symlink だが、`conf.d/` は mise が別に読むため環境固有の上書きを置ける。`ssl-cert-file` が効くのは nix 自身の通信までで、ビルダー内には渡らない（→「パッケージの管理先」）。
+`conf.d/` は `config.toml` とは別に mise が読むため、`config.toml` が symlink でも環境固有の上書きを置ける。
