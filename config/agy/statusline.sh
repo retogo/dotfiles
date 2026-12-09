@@ -16,8 +16,6 @@ readonly CTX_GREEN_MAX=50
 readonly CTX_YELLOW_MAX=60
 readonly CTX_ORANGE_MAX=70
 readonly FIVE_HOUR_WINDOW_SECONDS=18000
-readonly WEEKLY_WINDOW_SECONDS=604800
-readonly ONE_DAY_SECONDS=86400
 readonly PACE_EXCEED_THRESHOLD=20
 
 # ANSI カラーコード
@@ -71,7 +69,12 @@ quota_lines=()
         (
             (.quota // {})
             | to_entries
-            | map(select((.value.disabled // false) == false and .value.remaining_fraction != null))
+            | map(select(
+                (.value.disabled // false) == false
+                and .value.remaining_fraction != null
+                and (.key | ascii_downcase | (contains("weekly") or contains("7d")) | not)
+            ))
+            | sort_by([(if (.key | ascii_downcase | startswith("gemini")) then 0 else 1 end), .key])
             | .[]
             | [
                 (.key | tostring | gsub("[\t\n]"; " ")),
@@ -206,7 +209,6 @@ format_epoch() {
 short_quota_label() {
     local bucket_id=$1
     case "$bucket_id" in
-        *weekly*|*7d*) printf '7d' ;;
         *5h*|*five_hour*) printf '5h' ;;
         *) printf '%s' "$bucket_id" ;;
     esac
@@ -346,25 +348,14 @@ if [ "${#quota_lines[@]}" -gt 0 ]; then
 
         q_rem_int="${q_rem%%.*}"
         pace_color=""
-        if [ -n "$q_rem_int" ] && [ "$q_rem_int" -gt 0 ] 2>/dev/null; then
-            window_seconds="$FIVE_HOUR_WINDOW_SECONDS"
-            case "$q_id" in
-                *weekly*|*7d*) window_seconds="$WEEKLY_WINDOW_SECONDS" ;;
-                *)
-                    if [ "$q_rem_int" -gt "$FIVE_HOUR_WINDOW_SECONDS" ]; then
-                        window_seconds="$WEEKLY_WINDOW_SECONDS"
-                    fi
-                    ;;
-            esac
-            if [ "$q_rem_int" -le "$window_seconds" ]; then
-                elapsed=$(( window_seconds - q_rem_int ))
-                ideal_pct=$(( elapsed * PERCENT_MAX / window_seconds ))
-                diff_pct=$(( q_used - ideal_pct ))
-                if [ "$diff_pct" -gt "$PACE_EXCEED_THRESHOLD" ]; then
-                    pace_color="$PACE_RED_CODE"
-                else
-                    pace_color="$PACE_GREEN_CODE"
-                fi
+        if [ -n "$q_rem_int" ] && [ "$q_rem_int" -gt 0 ] 2>/dev/null && [ "$q_rem_int" -le "$FIVE_HOUR_WINDOW_SECONDS" ]; then
+            elapsed=$(( FIVE_HOUR_WINDOW_SECONDS - q_rem_int ))
+            ideal_pct=$(( elapsed * PERCENT_MAX / FIVE_HOUR_WINDOW_SECONDS ))
+            diff_pct=$(( q_used - ideal_pct ))
+            if [ "$diff_pct" -gt "$PACE_EXCEED_THRESHOLD" ]; then
+                pace_color="$PACE_RED_CODE"
+            else
+                pace_color="$PACE_GREEN_CODE"
             fi
         fi
 
@@ -379,11 +370,7 @@ if [ "${#quota_lines[@]}" -gt 0 ]; then
             reset_epoch=$(( now_epoch + q_rem_int ))
         fi
         if [ -n "$reset_epoch" ]; then
-            reset_fmt='%H:%M'
-            if [ -n "$q_rem_int" ] && [ "$q_rem_int" -gt "$ONE_DAY_SECONDS" ] 2>/dev/null; then
-                reset_fmt='%m/%d %H:%M'
-            fi
-            reset_str=$(format_epoch "$reset_epoch" "$reset_fmt")
+            reset_str=$(format_epoch "$reset_epoch" '%H:%M')
             [ -n "$reset_str" ] && q_display="${q_display} →${reset_str}"
         fi
 

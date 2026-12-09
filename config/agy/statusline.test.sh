@@ -194,7 +194,7 @@ test_git_status_markers_links_and_ahead_behind() {
 test_quota_display_pace_coloring_and_disabled_filter() {
   local output plain line2
 
-  # 1) weekly バケット（正常ペース → 緑、24h 超 → MM/DD HH:MM、disabled バケットは除外）
+  # 1) weekly / disabled バケットは除外し、正常ペースの 5h バケットは緑表示
   output="$(
     TZ=UTC bash "$SCRIPT" <<'EOF'
 {
@@ -202,8 +202,18 @@ test_quota_display_pace_coloring_and_disabled_filter() {
   "workspace": {"current_dir": "", "project_dir": ""},
   "context_window": {"used_percentage": 15},
   "quota": {
+    "gemini-5h": {
+      "remaining_fraction": 0.80,
+      "reset_time": "2026-07-06T12:00:00Z",
+      "reset_in_seconds": 9000
+    },
     "gemini-weekly": {
       "remaining_fraction": 0.94,
+      "reset_time": "2026-07-06T07:50:32Z",
+      "reset_in_seconds": 560580
+    },
+    "3p-weekly": {
+      "remaining_fraction": 0.90,
       "reset_time": "2026-07-06T07:50:32Z",
       "reset_in_seconds": 560580
     },
@@ -220,8 +230,10 @@ EOF
   )"
   line2="$(printf '%s\n' "$output" | sed -n '2p')"
   plain="$(printf '%s\n' "$line2" | strip_ansi)"
-  assert_contains "$plain" "7d: ░░░░░░░░░░ 6% →07/06 07:50" "weekly quota label, bar, pct, reset date"
-  assert_contains "$line2" $'\033[32m' "weekly quota within pace is green"
+  assert_contains "$plain" "5h: ▓▓░░░░░░░░ 20% →12:00" "5h quota within pace"
+  assert_contains "$line2" $'\033[32m' "5h quota within pace is green"
+  assert_not_contains "$plain" "weekly" "weekly buckets are hidden"
+  assert_not_contains "$plain" "7d:" "7d label is hidden"
   assert_not_contains "$plain" "legacy-bucket" "disabled bucket is hidden"
 
   # 2) 5h バケット（ペース超過: 経過 20% に対して使用率 60% → diff 40 > 20 で赤、24h 以内 → HH:MM）
@@ -323,13 +335,18 @@ test_duplicate_short_quota_labels_fall_back_to_bucket_ids() {
   "workspace": {"current_dir": "", "project_dir": ""},
   "context_window": {"used_percentage": 10},
   "quota": {
-    "gemini-weekly": {
-      "remaining_fraction": 0.90,
-      "reset_time": "2026-07-06T07:50:32Z",
-      "reset_in_seconds": 500000
-    },
-    "claude-weekly": {
+    "3p-5h": {
       "remaining_fraction": 0.80,
+      "reset_time": "2026-07-06T12:00:00Z",
+      "reset_in_seconds": 9000
+    },
+    "gemini-5h": {
+      "remaining_fraction": 0.90,
+      "reset_time": "2026-07-06T12:00:00Z",
+      "reset_in_seconds": 9000
+    },
+    "gemini-weekly": {
+      "remaining_fraction": 0.70,
       "reset_time": "2026-07-06T07:50:32Z",
       "reset_in_seconds": 500000
     }
@@ -339,8 +356,13 @@ test_duplicate_short_quota_labels_fall_back_to_bucket_ids() {
 EOF
   )"
   line2="$(printf '%s\n' "$output" | strip_ansi | sed -n '2p')"
-  assert_contains "$line2" "gemini-weekly:" "keeps original id on collision (gemini)"
-  assert_contains "$line2" "claude-weekly:" "keeps original id on collision (claude)"
+  assert_contains "$line2" "gemini-5h:" "keeps original id on collision (gemini-5h)"
+  assert_contains "$line2" "3p-5h:" "keeps original id on collision (3p-5h)"
+  assert_not_contains "$line2" "weekly" "weekly bucket is omitted"
+  case "$line2" in
+    *"gemini-5h:"*"3p-5h:"*) ;;
+    *) fail "gemini quota should appear left of 3p quota: got [$line2]" ;;
+  esac
 }
 
 test_model_effort_appended_only_when_not_in_display_name() {
