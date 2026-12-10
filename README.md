@@ -49,7 +49,8 @@ mise が無ければ winget で入れ、`mise bootstrap` で `mise.toml` のア�
 
 1. `mise.toml` / `mise.unix.toml` / `mise.workstation.toml` / `config/` のファイルを編集
 2. `config/npm-global/package.json` を編集した場合は `npm install --package-lock-only --prefix config/npm-global` で `package-lock.json` を再生成する
-3. `./install.sh`（Windows は上の PowerShell のコマンド）で再適用する。設定ファイルの中身だけを変えたなら、symlink 先が変わるので再適用は不要
+3. `config/mise/` のツールの版を編集した場合は `mise lock --global` で `config/mise/mise.lock` を再生成する（5 分ほどかかる）
+4. `./install.sh`（Windows は上の PowerShell のコマンド）で再適用する。設定ファイルの中身だけを変えたなら、symlink 先が変わるので再適用は不要
 
 ## 構成
 
@@ -58,7 +59,7 @@ mise が無ければ winget で入れ、`mise bootstrap` で `mise.toml` のア�
 | `mise.toml`               | 全 OS 共通の宣言。デスクトップアプリ                                                |
 | `mise.unix.toml`          | macOS / Linux の最小構成。シェルと git の設定などの配置                            |
 | `mise.workstation.toml`   | 開発環境の残り。OS パッケージ・ログインシェル・設定ファイルの配置・bootstrap task    |
-| `config/mise/`            | mise で管理するツールの版（`config.toml` が最小構成、`workstation.toml` が残り）     |
+| `config/mise/`            | mise で管理するツールの版（`config.toml` が最小構成、`workstation.toml` が残り）と lockfile |
 | `config/`                 | `~` / `~/.config` に配る設定ファイルの実体。ツールごとに 1 ディレクトリ             |
 | `config/zsh/`             | zsh の設定（`.zshenv` / `.zprofile` / `.zshrc` とシェル関数）                       |
 | `config/npm-global/`      | `~/.npm-global` に展開する npm パッケージと lockfile                                |

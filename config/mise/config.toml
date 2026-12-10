@@ -1,6 +1,13 @@
 # 最小構成（devcontainer を含む全 unix 環境）のツール。開発環境の残りは workstation.toml。
 # 管理先の判定規則は CLAUDE.md「パッケージの管理先」を参照。
 # 更新時は mise ls-remote <tool> で候補を確認する。
+[settings]
+# 公開から 7 日未満の版を候補から外す（npmrc・uv.toml・bunfig.toml と揃える）。
+# 版を完全に指定した宣言には効かないので、候補を選ぶ段階の歯止めになる
+minimum_release_age = "7d"
+# 最小構成の環境が、workstation のツールの項目を mise.lock から削らないようにする
+lockfile_auto_prune = false
+
 [tools]
 starship = "1.27.0"
 fzf = "0.74.5"

@@ -26,7 +26,8 @@ config/                # 配布する設定ファイルの実体。ツールご�
                        # env.zsh は PATH と環境変数、functions.zsh はシェル関数（cdp, cdw, メモ関数群）
   git/                 # gitconfig と gitignore_global。名前とメールアドレスは ~/.gitconfig.local から読む。
                        # gh.gitconfig は GitHub の認証を gh に任せる。workstation でだけ配り、gitconfig が include する
-  mise/                # config.toml は最小構成のツールの版、workstation.toml は開発環境の残りのツールの版
+  mise/                # config.toml は最小構成のツールの版、workstation.toml は開発環境の残りのツールの版。
+                       # mise.lock と .mise/locks/ は版ごとのチェックサムと依存の lockfile
   npm/                 # npmrc。min-release-age=7 を強制する
   npm-global/          # npm パッケージの宣言と lockfile。bootstrap task が ~/.npm-global へ npm ci で展開する
   bun/                 # bunfig.toml。bun にも公開から 7 日の制限をかける
@@ -98,7 +99,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1   # Windows
 - `config/npm-global/package.json` を編集したら `npm install --package-lock-only --prefix config/npm-global` で `package-lock.json` を再生成して両方 commit する
 - バージョンは 2〜6 で固定する。1 のデスクトップアプリは各自の自動更新に、7 の OS パッケージは distro の版に従い、固定しない
 - npm パッケージは min release age 7 日を満たす版のみ採用する
-- npm・uv・bun はどれも公開から 7 日未満の版を入れない（`config/npm/npmrc` の `min-release-age`、`config/uv/uv.toml` の `exclude-newer`、`config/bun/bunfig.toml` の `minimumReleaseAge`）。悪性の版の多くは公開から数日で見つかって消されるため、この待ち時間でサプライチェーン攻撃を避ける
+- npm・uv・bun・mise はどれも公開から 7 日未満の版を入れない（`config/npm/npmrc` の `min-release-age`、`config/uv/uv.toml` の `exclude-newer`、`config/bun/bunfig.toml` の `minimumReleaseAge`、`config/mise/config.toml` の `minimum_release_age`）。悪性の版の多くは公開から数日で見つかって消されるため、この待ち時間でサプライチェーン攻撃を避ける
 - min release age は `config/npm/npmrc` の `min-release-age=7` が強制する。7 日未満の版を指定すると `npm install` が `ETARGET ... with a date before <7日前>` で失敗する。ユーザーが例外を承認したときだけ `--min-release-age=0` を明示的に渡す
 - `npm ci` は resolution をせず lockfile 通りに展開するため min-release-age を見ない。lockfile さえ生成できれば bootstrap task の `npm ci` はこの制約に阻まれない
 - rust は mise が rustup ごと入れる。`idiomatic_version_file_enable_tools = ["rust"]` により各リポジトリの `rust-toolchain.toml` が優先される。go は `GOTOOLCHAIN`、python は `uv` の `requires-python` がプロジェクト単位の版を解決する
@@ -108,6 +109,10 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1   # Windows
 ### mise
 
 - `~/.config/mise/config.toml` と `~/.config/mise/conf.d/workstation.toml` はリポジトリへの symlink なので、`mise use -g` で書き換えると作業ツリーが変わる。`config/mise/` を直接編集して commit する
+- `minimum_release_age` は `mise ls-remote` と `mise latest` の候補から 7 日未満の版を外す。版を完全に指定した宣言には効かないので、版は候補から選ぶ
+- `config/mise/mise.lock` は全 OS の版・チェックサム・URL を持ち、配布物が一致しないと mise は入れない。npm と PyPI のツールの依存は `config/mise/.mise/locks/` に入る
+- `config/mise/` のツールの版を編集したら、`./install.sh` で適用してから `mise lock --global` で lockfile を再生成し、一緒に commit する。全 OS の分を取りに行くので 5 分ほどかかる
+- `lockfile_auto_prune = false` は、最小構成の環境が workstation のツールの項目を lockfile から削らないようにする。宣言から外したツールの項目は、`mise lock --global` を実行するまで残る
 - プロジェクト単位の上書きは各リポジトリの `mise.toml` で行う
 - `mise activate` は対話シェルにしか効かない。非対話プロセスから解決させるため `~/.local/share/mise/shims` を `config/zsh/env.zsh` で PATH に入れる
 

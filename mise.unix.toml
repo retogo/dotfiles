@@ -14,6 +14,8 @@ zsh = false
 "~/.gitconfig" = "config/git/gitconfig"
 "~/.gitignore_global" = "config/git/gitignore_global"
 "~/.config/mise/config.toml" = "config/mise/config.toml"
+# 版ごとのチェックサム。mise は配布物がこれと一致しないと入れない
+"~/.config/mise/mise.lock" = "config/mise/mise.lock"
 # npm・bun・uv に公開から 7 日未満の版を入れさせない。コンテナのイメージにある node や python にも効かせる
 "~/.npmrc" = "config/npm/npmrc"
 "~/.bunfig.toml" = "config/bun/bunfig.toml"
