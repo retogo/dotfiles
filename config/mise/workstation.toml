@@ -40,6 +40,11 @@ terraform = "1.16.2"
 mas = { version = "7.0.0", os = ["macos"] }
 
 # Containers
+docker-cli = "29.10.1"
+# docker の plugin。bootstrap task が ~/.docker/cli-plugins に置く
+docker-compose = "5.8.1"
+# docker が plugin を探す名前の docker-buildx で置く
+"github:docker/buildx" = { version = "0.39.1", bin = "docker-buildx" }
 # macOS で docker の daemon を動かす VM。lima は colima が VM の操作に使う
 colima = { version = "0.10.3", os = ["macos"] }
 lima = { version = "2.3.0", os = ["macos"] }

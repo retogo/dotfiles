@@ -44,4 +44,8 @@ run = [
   "bash scripts/place-rules-file.sh ~/.config/muse/AGENTS.md config/agents/common.md config/agents/muse/rules.md",
   "bash scripts/place-rules-file.sh ~/.grok/rules/AGENTS.md config/agents/common.md config/agents/grok/rules.md",
   "bash scripts/install-agents.sh",
+  # docker は plugin を ~/.docker/cli-plugins から探す。版が変わっても張り替えずに済むよう shim を指す
+  "mkdir -p ~/.docker/cli-plugins",
+  "ln -sfn ~/.local/share/mise/shims/docker-compose ~/.docker/cli-plugins/docker-compose",
+  "ln -sfn ~/.local/share/mise/shims/docker-buildx ~/.docker/cli-plugins/docker-buildx",
 ]
