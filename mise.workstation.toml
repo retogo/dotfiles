@@ -38,7 +38,7 @@ run = [
   "npm ci --prefix ~/.npm-global --loglevel=error --no-fund --no-audit",
   # エージェントやツールが書き換えるため、symlink ではなくコピーで配置する。
   # 手元にあれば上書きせず、dotfiles と異なるときは差分だけを表示する
-  "bash scripts/place-rules-file.sh ~/.claude/CLAUDE.md config/agents/common.md config/agents/claude/rules.md",
+  "bash scripts/place-rules-file.sh ~/.claude/CLAUDE.md config/agents/common.md",
   "bash scripts/place-rules-file.sh ~/.codex/AGENTS.md config/agents/common.md config/agents/codex/rules.md",
   "bash scripts/place-rules-file.sh ~/.gemini/GEMINI.md config/agents/common.md config/agents/antigravity/rules.md",
   "bash scripts/place-rules-file.sh ~/.config/muse/AGENTS.md config/agents/common.md config/agents/muse/rules.md",
