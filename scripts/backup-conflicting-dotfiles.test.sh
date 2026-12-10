@@ -72,12 +72,27 @@ test_fails_without_touching_target_when_backup_exists() {
   rm -rf "$home"
 }
 
+test_moves_nothing_when_a_later_backup_exists() {
+  local home
+  home="$(mktemp -d)"
+  echo current > "$home/.zshrc"
+  echo current > "$home/.gitconfig"
+  echo older > "$home/.gitconfig.backup"
+  if printf '%s\n' "$home/.zshrc" "$home/.gitconfig" | HOME="$home" bash "$SCRIPT" >/dev/null 2>&1; then
+    fail "existing backup of a later target did not make the script fail"
+  fi
+  [ "$(cat "$home/.zshrc" 2>/dev/null)" = current ] || fail "an earlier target was moved before the failure"
+  [ ! -e "$home/.zshrc.backup" ] || fail "an earlier target was backed up before the failure"
+  rm -rf "$home"
+}
+
 test_moves_regular_file_to_backup
 test_leaves_symlink_in_place
 test_ignores_missing_target
 test_moves_directory_to_backup
 test_expands_tilde_to_home
 test_fails_without_touching_target_when_backup_exists
+test_moves_nothing_when_a_later_backup_exists
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures test(s) failed"

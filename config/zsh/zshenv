@@ -1,5 +1,6 @@
 # ログインシェルでは .zprofile が読む。macOS の /etc/zprofile（path_helper）が
-# PATH を並べ替えた後に設定するため
-if [[ ! -o login ]]; then
+# PATH を並べ替えた後に設定するため。
+# 親のシェルが読んでいれば読まない。仮想環境などが先頭に足した PATH を並べ替えないため
+if [[ ! -o login && -z $DOTFILES_ENV_SOURCED ]]; then
   source "${${(%):-%x}:A:h}/env.zsh"
 fi

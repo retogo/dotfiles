@@ -52,9 +52,9 @@ scripts/
 powershell -ExecutionPolicy Bypass -File .\install.ps1   # Windows
 ```
 
-`install.sh` は mise が無ければ `~/.local/bin` に入れ、`scripts/bootstrap-env.sh` で段階を選ぶ。コンテナ（`/.dockerenv` か `/run/.containerenv` がある）では `MISE_ENV` を空にして最小構成に、それ以外では `MISE_ENV=workstation` にして `mise.workstation.toml` を重ねる。続けてこのディレクトリの設定を trust し、symlink を張る先にある実ファイルを `scripts/backup-conflicting-dotfiles.sh` で `<名前>.backup` に退避してから、`mise dotfiles apply` と `mise bootstrap` を実行する。mise は実ファイルを `--force` なしでは置き換えず、`--force` では退避せずに消すため。workstation の bootstrap は次の順に進む。
+`install.sh` は `~/.local/bin` に mise が無ければ入れ、`scripts/bootstrap-env.sh` で段階を選ぶ。コンテナ（`/.dockerenv` か `/run/.containerenv` がある）では `MISE_ENV` を空にして最小構成に、それ以外では `MISE_ENV=workstation` にして `mise.workstation.toml` を重ねる。続けてこのディレクトリの設定を trust し、symlink を張る先にある実ファイルを `scripts/backup-conflicting-dotfiles.sh` で `<名前>.backup` に退避してから、`mise dotfiles apply` と `mise bootstrap` を実行する。mise は実ファイルを `--force` なしでは置き換えず、`--force` では退避せずに消すため。workstation の bootstrap は次の順に進む。
 
-1. `mas` を入れてから、`[bootstrap.packages]` のデスクトップアプリと OS パッケージを入れる（Linux は sudo を求める）
+1. `mas` を入れてから、`[bootstrap.packages]` のデスクトップアプリと OS パッケージを入れる（Linux と、macOS で `mas:` のアプリを入れるときは sudo を求める。失敗すると後の段へ進まない）
 2. `[dotfiles]` の symlink を張る
 3. ログインシェルを `/bin/zsh` にする
 4. ツールを入れる

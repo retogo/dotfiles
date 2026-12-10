@@ -17,6 +17,7 @@ zsh = false
 # npm・bun・uv に公開から 7 日未満の版を入れさせない。コンテナのイメージにある node や python にも効かせる
 "~/.npmrc" = "config/npm/npmrc"
 "~/.bunfig.toml" = "config/bun/bunfig.toml"
+# exclude-newer の相対指定を読めるのは uv 0.9.17 以降。それより古い uv は全コマンドが解析エラーで失敗する
 "~/.config/uv/uv.toml" = "config/uv/uv.toml"
 "~/.config/starship.toml" = "config/starship/starship.toml"
 "~/.config/lazygit/config.yml" = "config/lazygit/config.yml"

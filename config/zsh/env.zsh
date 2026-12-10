@@ -1,5 +1,8 @@
 # 全ての zsh で使う PATH と環境変数。.zshenv（非ログイン）と .zprofile（ログイン）から読む
 
+# .zshenv が子のシェルで読み直さないための目印
+export DOTFILES_ENV_SOURCED=1
+
 typeset -U path
 path=(
   "$HOME/.local/bin"

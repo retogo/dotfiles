@@ -6,8 +6,9 @@ readonly JQ_VERSION=1.8.2
 
 export PATH="$HOME/.local/bin:$PATH"
 
-# mise のインストール (未インストール時のみ)。~/.local/bin に入る
-if ! command -v mise &>/dev/null; then
+# mise のインストール (未インストール時のみ)。~/.local/bin に入る。
+# 他の方法で入れた mise が PATH にあっても、mise self-update で更新できるこちらを使う
+if [ ! -x "$HOME/.local/bin/mise" ]; then
   curl -fsSL https://mise.run | sh
 fi
 
