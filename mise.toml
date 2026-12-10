@@ -13,6 +13,7 @@ adopt = true
 "brew-cask:spotify" = { os = "macos" }
 "brew-cask:claude" = { os = "macos" }
 "brew-cask:chatgpt" = { os = "macos" }
+"brew-cask:slack" = { os = "macos" }
 # macOS の Mac App Store のアプリ。キーは App Store の ID。App Store へのサインインが要る
 "mas:497799835" = { os = "macos" } # Xcode
 "mas:539883307" = { os = "macos" } # LINE
