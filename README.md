@@ -36,14 +36,18 @@ GitHub への push と pull は、`.gitconfig` の credential helper が `gh` �
 開発には使わないため、デスクトップアプリだけを揃える。PowerShell で実行する。
 
 ```powershell
-git clone https://github.com/retogo/dotfiles.git
-cd dotfiles
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+irm https://raw.githubusercontent.com/retogo/dotfiles/main/install.ps1 | iex
 ```
 
-Windows の既定の実行ポリシーはスクリプトの実行を許さないため、このコマンドの間だけ許可して実行する。
+mise が無ければ winget で入れ、`mise.toml` を `%LOCALAPPDATA%\dotfiles` に取得して、`mise bootstrap` でそのアプリを入れる。git は要らない。管理者権限が要るアプリがあるため、PowerShell は管理者として開く。
 
-mise が無ければ winget で入れ、`mise bootstrap` で `mise.toml` のアプリを入れる。
+その PC にだけ入れないアプリは、`%LOCALAPPDATA%\dotfiles\mise.local.toml` で同じキーを `{ env = "never" }` に上書きする。
+
+clone した中から実行するなら次のとおり。Windows の既定の実行ポリシーはスクリプトの実行を許さないため、このコマンドの間だけ許可して実行する。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
 
 ## 設定の変更
 

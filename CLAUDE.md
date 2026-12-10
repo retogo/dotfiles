@@ -20,7 +20,8 @@ mise.unix.toml         # macOS / Linux の最小構成。シェルと git の設
 mise.workstation.toml  # 開発環境の残り。OS パッケージ・ログインシェル・dotfiles・bootstrap task
 .miserc.toml           # auto_env を有効にし、mise.unix.toml を unix 系の OS でだけ読ませる
 install.sh             # macOS / Linux の入口。mise を入れて mise bootstrap を実行する
-install.ps1            # Windows の入口。winget で mise を入れて mise bootstrap を実行する
+install.ps1            # Windows の入口。winget で mise を入れて mise bootstrap を実行する。
+                       # clone せずに irm | iex で実行すると、mise.toml だけを取得して使う
 config/                # 配布する設定ファイルの実体。ツールごとに 1 ディレクトリ
   zsh/                 # zshenv zprofile zshrc が ~/.zshenv ~/.zprofile ~/.zshrc の実体。
                        # env.zsh は PATH と環境変数、functions.zsh はシェル関数（cdp, cdw, メモ関数群）
@@ -50,7 +51,7 @@ scripts/
 
 ```sh
 ./install.sh      # macOS / Linux
-powershell -ExecutionPolicy Bypass -File .\install.ps1   # Windows
+irm https://raw.githubusercontent.com/retogo/dotfiles/main/install.ps1 | iex   # Windows（clone しない）
 ```
 
 `install.sh` は `~/.local/bin` に mise が無ければ入れ、`scripts/bootstrap-env.sh` で段階を選ぶ。コンテナ（`/.dockerenv` か `/run/.containerenv` がある）では `MISE_ENV` を空にして最小構成に、それ以外では `MISE_ENV=workstation` にして `mise.workstation.toml` を重ねる。続けてこのディレクトリの設定を trust し、symlink を張る先にある実ファイルを `scripts/backup-conflicting-dotfiles.sh` で `<名前>.backup` に退避してから、`mise dotfiles apply` と `mise bootstrap` を実行する。mise は実ファイルを `--force` なしでは置き換えず、`--force` では退避せずに消すため。workstation の bootstrap は次の順に進む。
