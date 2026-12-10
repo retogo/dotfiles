@@ -122,7 +122,6 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1   # Windows
 | パス                           | 役割                                                                                                                        |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `~/.gitconfig.local`           | git の名前とメールアドレス。リポジトリの `.gitconfig` が最後に読み、無ければ読み飛ばす                                         |
-| `~/.config/certs/`             | TLS を終端するプロキシ配下で使う組織の root CA                                                                              |
 | `~/.config/mise/conf.d/*.toml` | mise が読む環境固有の上書き（`NODE_OPTIONS` など）。`workstation.toml` はリポジトリが配るのでこの名前は使わない             |
 
 `conf.d/` は `config.toml` とは別に mise が読むため、`config.toml` が symlink でも環境固有の上書きを置ける。

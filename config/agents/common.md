@@ -21,8 +21,6 @@
 - 着手前に暗黙の前提を検証する：ファイルの存在・ブランチ/worktree の状態・コマンドの可否・直前ツールの出力を「あるはず」で進めない（確認の往復1回の損は、誤った前提でやり直す損より小さい）。これは自分の行動前の確認であり、成果物に防御的バリデーションを足すこと（→ フォールバック禁止）とは別物
 - 不明瞭な指示は、まず自分で解消を試みてから着手し、結果が変わる分岐だけ確認する（1メッセージ1問・選択肢式、質問のための質問はしない）
 - ブランチ運用：staging ブランチがある場合は staging から切る
-- 環境フロー：DEV → STG → PRD。DEV で動作確認が取れたものを staging へマージする
-- STG / PRD へのリリース対象は、マージ済みかつ tag が付いた commit に限る。未マージのブランチや tag の無い commit を STG / PRD に deploy しない
 - テスト・型検査・lint・結合まで検証し、Issue の完了条件を満たすことを確認する
 - 実行結果は ID ベタ書きだけでなくリンク等の証跡を残す
 
@@ -75,5 +73,4 @@ set -o pipefail; <コマンド> 2>&1 | tee <ログ>
 - **要許可**: `pip install` / `brew install` / `npm install -g` などグローバルインストールは必ずユーザー許可を取る
 - Python の実行・依存管理は `uv`（`uv run` / `uv add` / `uv sync`）。`pip` / `python -m venv` は使わない
 - リポジトリは `ghq` で管理（root: `~/git`、配置は `~/git/<host>/<owner>/<repo>`）。clone は `ghq get`、所在は `ghq list -p` で探す。`git clone` で任意の場所に置かない
-- Obsidian Vault: `~/obsidian-vault`。作業用の一時 Markdown はリポジトリに置かず Vault 内に作る
 - ユーザー単位の skill は `~/.agents/skills/<name>/` に作り、`~/.claude/skills/<name>` にはそのディレクトリへの symlink を張る。Codex・Grok・Muse・Antigravity は `~/.agents/skills` を直接読み、Claude Code は symlink 経由で読む
