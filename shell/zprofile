@@ -1,6 +1,0 @@
-# Homebrew の PATH を先に足し、env.sh の ~/.local/bin や mise の shims をその前に置く
-if [[ $OSTYPE == darwin* ]]; then
-  source "${${(%):-%x}:A:h}/darwin-profile.sh"
-fi
-
-source "${${(%):-%x}:A:h}/env.sh"

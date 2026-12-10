@@ -47,8 +47,8 @@ mise が無ければ winget で入れ、`mise bootstrap` で `mise.toml` のア�
 
 ## 設定の変更
 
-1. `mise.toml` / `mise.unix.toml` / `mise.workstation.toml` / `shell/` / `config/` / `npm/` のファイルを編集
-2. `npm/package.json` を編集した場合は `npm install --package-lock-only --prefix npm` で `package-lock.json` を再生成する
+1. `mise.toml` / `mise.unix.toml` / `mise.workstation.toml` / `config/` のファイルを編集
+2. `config/npm-global/package.json` を編集した場合は `npm install --package-lock-only --prefix config/npm-global` で `package-lock.json` を再生成する
 3. `./install.sh`（Windows は上の PowerShell のコマンド）で再適用する。設定ファイルの中身だけを変えたなら、symlink 先が変わるので再適用は不要
 
 ## 構成
@@ -59,14 +59,14 @@ mise が無ければ winget で入れ、`mise bootstrap` で `mise.toml` のア�
 | `mise.unix.toml`          | macOS / Linux の最小構成。シェルと git の設定などの配置                            |
 | `mise.workstation.toml`   | 開発環境の残り。OS パッケージ・ログインシェル・設定ファイルの配置・bootstrap task    |
 | `config/mise/`            | mise で管理するツールの版（`config.toml` が最小構成、`workstation.toml` が残り）     |
-| `config/`                 | `~` / `~/.config` に配る設定ファイルの実体                                          |
-| `shell/`                  | zsh の設定（`.zshenv` / `.zprofile` / `.zshrc` とシェル関数）                       |
-| `npm/`                    | `~/.npm-global` に展開する npm パッケージと lockfile                                |
+| `config/`                 | `~` / `~/.config` に配る設定ファイルの実体。ツールごとに 1 ディレクトリ             |
+| `config/zsh/`             | zsh の設定（`.zshenv` / `.zprofile` / `.zshrc` とシェル関数）                       |
+| `config/npm-global/`      | `~/.npm-global` に展開する npm パッケージと lockfile                                |
 | `scripts/`                | 段階の判定・rules ファイルの配置・コーディングエージェントのインストール            |
 
 ## パッケージの追加
 
-パッケージの種類によって宣言先が `config/mise/` / `mise.toml` / `mise.workstation.toml` / `npm/package.json` に分かれる。判定規則は [CLAUDE.md](CLAUDE.md) の「パッケージの管理先」に従う。
+パッケージの種類によって宣言先が `config/mise/` / `mise.toml` / `mise.workstation.toml` / `config/npm-global/package.json` に分かれる。判定規則は [CLAUDE.md](CLAUDE.md) の「パッケージの管理先」に従う。
 
 ## devcontainer
 

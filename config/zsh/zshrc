@@ -1,4 +1,4 @@
-source "${${(%):-%x}:A:h}/common.sh"
+source "${${(%):-%x}:A:h}/functions.zsh"
 
 autoload -U compinit && compinit
 
@@ -18,5 +18,11 @@ eval "$(mise activate zsh)"
 alias lg=lazygit
 
 if [[ $OSTYPE == darwin* ]]; then
-  source "${${(%):-%x}:A:h}/darwin.sh"
+  # Docker Desktop
+  if [ -f "$HOME/.docker/init-zsh.sh" ]; then
+    source "$HOME/.docker/init-zsh.sh" || true
+  fi
+
+  # UUIDv4（小文字変換 + クリップボードコピー）
+  alias uuidgen='uuidgen | tr "[:upper:]" "[:lower:]" | tr -d "\n" | tee >(pbcopy)'
 fi

@@ -3,25 +3,29 @@
 # コンテナの外（macOS・VM）では install.sh が mise.workstation.toml も重ねる。
 # 管理先の判定規則は CLAUDE.md「パッケージの管理先」を参照。
 
-# mise activate は shell/zshrc に書く
+# mise activate は config/zsh/zshrc に書く
 [bootstrap.mise_shell_activate]
 zsh = false
 
 [dotfiles]
-"~/.zshenv" = "shell/zshenv"
-"~/.zprofile" = "shell/zprofile"
-"~/.zshrc" = "shell/zshrc"
-"~/.gitconfig" = "config/.gitconfig"
-"~/.gitignore_global" = "config/.gitignore_global"
+"~/.zshenv" = "config/zsh/zshenv"
+"~/.zprofile" = "config/zsh/zprofile"
+"~/.zshrc" = "config/zsh/zshrc"
+"~/.gitconfig" = "config/git/gitconfig"
+"~/.gitignore_global" = "config/git/gitignore_global"
 "~/.config/mise/config.toml" = "config/mise/config.toml"
 # npm・bun・uv に公開から 7 日未満の版を入れさせない。コンテナのイメージにある node や python にも効かせる
-"~/.npmrc" = "config/.npmrc"
-"~/.bunfig.toml" = "config/bunfig.toml"
+"~/.npmrc" = "config/npm/npmrc"
+"~/.bunfig.toml" = "config/bun/bunfig.toml"
 "~/.config/uv/uv.toml" = "config/uv/uv.toml"
-"~/.config/starship.toml" = "config/starship.toml"
+"~/.config/starship.toml" = "config/starship/starship.toml"
 "~/.config/lazygit/config.yml" = "config/lazygit/config.yml"
 "~/.config/fresh/config.json" = "config/fresh/config.json"
 "~/.config/fresh/themes/github-dark.json" = "config/fresh/themes/github-dark.json"
 # Fresh は packages/ 直下のフォルダをプラグインとして読み込む。本体と lib/ の相対 import を
 # 解決させるため、ディレクトリごと配る
 "~/.config/fresh/plugins/packages/markdown-extras" = "config/fresh/plugins/packages/markdown-extras"
+
+# 全ての *.test.sh を実行する。1 本でも失敗すれば失敗で終わる
+[tasks.test]
+run = 'find scripts config -name "*.test.sh" -print0 | xargs -0 -n 1 bash'

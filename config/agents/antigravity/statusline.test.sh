@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# config/agy/statusline.sh のテスト。`bash config/agy/statusline.test.sh` で実行する
+# statusline.sh のテスト。`bash config/agents/antigravity/statusline.test.sh` で実行する
 set -euo pipefail
 
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/statusline.sh"

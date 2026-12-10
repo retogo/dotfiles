@@ -16,7 +16,7 @@ __MACOSX/
 *.key
 
 # npm (node_modules のみ。package-lock.json は commit する)
-npm/node_modules
+config/npm-global/node_modules
 
 # Editor
 *.swp
