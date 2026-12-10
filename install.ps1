@@ -10,10 +10,16 @@ function Invoke-Checked {
     }
 }
 
+# winget が足した PATH は開いているセッションに届かないため、登録されている値から読み直す
+function Update-SessionPath {
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+
+# mise を入れる前から開いているセッションでも、入っている mise を見つけられるようにする
+Update-SessionPath
 if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
     Invoke-Checked winget @('install', '--id', 'jdx.mise', '--exact', '--accept-source-agreements', '--accept-package-agreements')
-    # winget が足した PATH をこのセッションに読み直す
-    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+    Update-SessionPath
 }
 
 Set-Location $PSScriptRoot
