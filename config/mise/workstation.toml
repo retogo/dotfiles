@@ -39,6 +39,11 @@ terraform = "1.16.2"
 # mise.toml の mas:（Mac App Store のアプリ）が使う
 mas = { version = "7.0.0", os = ["macos"] }
 
+# Containers
+# macOS で docker の daemon を動かす VM。lima は colima が VM の操作に使う
+colima = { version = "0.10.3", os = ["macos"] }
+lima = { version = "2.3.0", os = ["macos"] }
+
 # Linter / Formatter
 dprint = "0.64.1"
 
