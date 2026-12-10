@@ -19,7 +19,8 @@ adopt = true
 "mas:539883307" = { os = "macos" } # LINE
 
 # Windows（開発には使わない）
-"winget:Google.Chrome" = { os = "windows" }
+# Google.Chrome は版の付かない URL から取るため、Chrome の更新直後は manifest とハッシュが合わない
+"winget:Google.Chrome.EXE" = { os = "windows" }
 "winget:Anthropic.Claude" = { os = "windows" }
 "winget:OpenAI.ChatGPT" = { os = "windows" }
 "winget:Valve.Steam" = { os = "windows" }
