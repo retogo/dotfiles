@@ -82,7 +82,7 @@ irm https://raw.githubusercontent.com/retogo/dotfiles/main/install.ps1 | iex   #
 
 | # | 条件                                                         | 管理先                                                                     |
 | - | ------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| 1 | デスクトップアプリ                                           | `mise.toml` の `[bootstrap.packages]`（`brew-cask:` / `mas:` / `winget:`） |
+| 1 | デスクトップアプリ・フォント                                 | `mise.toml` の `[bootstrap.packages]`（`brew-cask:` / `mas:` / `winget:`） |
 | 2 | 他のパッケージと `node_modules` を共有する npm パッケージ     | `config/npm-global/package.json`                                           |
 | 3 | `mise registry <pkg>` に同じプロジェクトがある               | mise の `[tools]`（registry 名で書く）                                     |
 | 4 | npm パッケージ                                               | `config/npm-global/package.json`                                           |
