@@ -26,7 +26,9 @@ zellij = "0.45.1"
 dotenvx = "2.38.2"
 devcontainer-cli = "0.89.0"
 firebase = "15.34.1"
-gcloud = "591.0.0"
+# インストーラーが PATH の python3.14 を探す。python より先に入れると macOS の python3（3.9）で
+# 動いて失敗するため、python を入れ終えてから入れる
+gcloud = { version = "591.0.0", depends = ["python"] }
 # hf コマンド
 "pipx:huggingface_hub" = "2.4.0"
 terraform = "1.16.2"
