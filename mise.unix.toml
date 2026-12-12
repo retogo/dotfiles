@@ -31,4 +31,4 @@ zsh = false
 
 # 全ての *.test.sh を実行する。1 本でも失敗すれば失敗で終わる
 [tasks.test]
-run = 'find scripts config -name "*.test.sh" -print0 | xargs -0 -n 1 bash'
+run = 'find install.test.sh scripts config -name "*.test.sh" -print0 | xargs -0 -n 1 bash'

@@ -7,17 +7,16 @@ mise（`mise bootstrap`）による環境管理。macOS と Linux の VM は開�
 ### macOS / Linux
 
 ```sh
-git clone https://github.com/retogo/dotfiles.git
-cd dotfiles
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/retogo/dotfiles/main/install.sh | bash
 ```
 
-前提は git と curl だけ。`install.sh` は次の順に実行する。
+前提は git と curl だけ。macOS では Xcode（App Store から手で入れる）か Command Line Tools が git を提供する。Xcode を入れた直後は、ライセンスに同意するまで git が動かないので、先に `sudo xcodebuild -license accept` を実行する。clone 済みなら、そのディレクトリで `./install.sh` を実行してもよい。`install.sh` は次の順に実行する。
 
-1. `~/.local/bin` に mise が無ければインストールする
-2. コンテナの中なら最小構成、それ以外なら開発環境の全部（workstation）を選ぶ
-3. このディレクトリの設定を trust し、symlink を張る先に既にある実ファイルを `<名前>.backup` に退避してから、`mise dotfiles apply` で設定ファイルの symlink を張る
-4. `mise bootstrap` で揃える。最小構成はツールだけ、workstation はデスクトップアプリ・OS パッケージ・ログインシェル・ツール・npm パッケージ・エージェントの rules・コーディングエージェントまで
+1. clone の外から実行されたときは、`~/git/github.com/retogo/dotfiles`（`ghq get` と同じ場所）に clone し、その `install.sh` を実行し直す。既にあれば clone し直さない
+2. `~/.local/bin` に mise が無ければインストールする
+3. コンテナの中なら最小構成、それ以外なら開発環境の全部（workstation）を選ぶ
+4. このディレクトリの設定を trust し、symlink を張る先に既にある実ファイルを `<名前>.backup` に退避してから、`mise dotfiles apply` で設定ファイルの symlink を張る
+5. `mise bootstrap` で揃える。最小構成はツールだけ、workstation はデスクトップアプリ・OS パッケージ・ログインシェル・ツール・npm パッケージ・エージェントの rules・コーディングエージェントまで
 
 workstation の Linux では、OS パッケージの導入とログインシェルの変更で sudo のパスワードを求める。ここで失敗すると、後に続くツールの導入へ進まずに止まる。macOS の Mac App Store のアプリ（Xcode・LINE など）は宣言していないので、App Store から手で入れる。
 
