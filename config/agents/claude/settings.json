@@ -4,5 +4,6 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "language": "Japanese",
-  "theme": "custom:github-dark"
+  "theme": "auto",
+  "tui": "fullscreen"
 }
