@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# place-rules-file.sh のテスト。`bash scripts/place-rules-file.test.sh` で実行する
+# place-agent-file.sh のテスト。`bash scripts/place-agent-file.test.sh` で実行する
 set -euo pipefail
 
-SCRIPT="$(cd "$(dirname "$0")" && pwd)/place-rules-file.sh"
+SCRIPT="$(cd "$(dirname "$0")" && pwd)/place-agent-file.sh"
 failures=0
 
 fail() {

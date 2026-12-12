@@ -1,5 +1,5 @@
-# ~/.codex/config.toml の見本。Codex が [projects] や案内の既読状態を書き込むため配布せず、
-# マシン固有でない設定だけをここに置いて手で写す
+# ~/.codex/config.toml の初期値。Codex が [projects] や案内の既読状態を書き込むため、
+# symlink ではなく、手元に無いときだけ bootstrap がコピーする。マシン固有でない設定だけを置く
 model = "gpt-6-astra"
 model_reasoning_effort = "medium"
 approval_policy = "on-request"     # 日常のデフォルト

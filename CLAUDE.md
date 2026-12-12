@@ -35,13 +35,14 @@ config/                # 配布する設定ファイルの実体。ツールご�
   agents/              # コーディングエージェントごとに 1 ディレクトリ（claude codex antigravity grok muse）
     common.md          # 全エージェント共通の rules。各エージェントの rules.md をつなげて、
                        # 手元に無いときだけコピーする。異なるときは差分だけを表示する
-    <エージェント>/    # rules.md、statusline.sh、手で写す設定の見本（*.example.*。配布しない）
+    <エージェント>/    # rules.md、statusline.sh、設定ファイルの初期値（settings.json など。
+                       # bootstrap task が手元に無いときだけコピーする）
   ghostty/ zellij/ lazygit/ dprint/ uv/ starship/
   fresh/               # Fresh の設定・テーマと自作プラグイン（plugins/packages/markdown-extras）
 scripts/
   bootstrap-env.sh     # コンテナの外でだけ workstation を選ぶ
   backup-conflicting-dotfiles.sh  # symlink を張る先の実ファイルを .backup に退避する
-  place-rules-file.sh  # rules ファイルの配置
+  place-agent-file.sh  # エージェントの rules と設定ファイルの配置（手元に無いときだけコピー）
   install-agents.sh    # コーディングエージェントのネイティブインストール
 ```
 
@@ -60,7 +61,7 @@ irm https://raw.githubusercontent.com/retogo/dotfiles/main/install.ps1 | iex   #
 2. `[dotfiles]` の symlink を張る
 3. ログインシェルを `/bin/zsh` にする
 4. ツールを入れる
-5. `[tasks.bootstrap]` を実行する（`npm ci`、rules の配置、エージェントのインストール）
+5. `[tasks.bootstrap]` を実行する（`npm ci`、rules と設定ファイルの配置、エージェントのインストール）
 
 最小構成は上の 2 と 4 だけで、devcontainer の起動ごとに数十秒で終わる。
 
