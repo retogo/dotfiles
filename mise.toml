@@ -25,6 +25,8 @@ adopt = true
 "winget:Valve.Steam" = { os = "windows" }
 "winget:EpicGames.EpicGamesLauncher" = { os = "windows" }
 "winget:Ubisoft.Connect" = { os = "windows" }
+# Logitech G HUB。版の付かない URL から取るため、G HUB の更新直後は manifest とハッシュが合わない
+"winget:Logitech.GHUB" = { os = "windows" }
 "winget:NexusMods.Vortex" = { os = "windows" }
 # Windows の Microsoft Store のアプリ。キーは Store の ID
 "winget:9PKTQ5699M62" = { os = "windows" } # iCloud
