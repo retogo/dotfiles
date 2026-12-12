@@ -12,11 +12,6 @@ zsh = { version = "latest", os = "linux" }
 [bootstrap.user]
 login_shell = "/bin/zsh"
 
-# mise.toml の mas: は mas コマンドを使う。mise は mas を自分では入れないため、
-# config/mise/workstation.toml の mas をパッケージの段より前に入れる
-[bootstrap.hooks]
-pre-packages = 'if [ "$(uname)" = Darwin ]; then mise install mas; fi'
-
 [dotfiles]
 "~/.config/mise/conf.d/workstation.toml" = "config/mise/workstation.toml"
 "~/.config/git/gh.gitconfig" = "config/git/gh.gitconfig"

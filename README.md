@@ -19,7 +19,7 @@ cd dotfiles
 3. このディレクトリの設定を trust し、symlink を張る先に既にある実ファイルを `<名前>.backup` に退避してから、`mise dotfiles apply` で設定ファイルの symlink を張る
 4. `mise bootstrap` で揃える。最小構成はツールだけ、workstation はデスクトップアプリ・OS パッケージ・ログインシェル・ツール・npm パッケージ・エージェントの rules・コーディングエージェントまで
 
-workstation の Linux では、OS パッケージの導入とログインシェルの変更で sudo のパスワードを求める。macOS の Mac App Store のアプリ（Xcode・LINE）は、App Store にサインインしておく必要があり、未導入のものを入れるときに sudo のパスワードを求める。入れられるのは、その Apple ID で入手済みのアプリだけ。一度も入手していないアプリは `No downloads initiated` で失敗するので、先に App Store で「入手」を押すか、`sudo mas get <ID>` を実行する。ここで失敗すると、後に続くツールの導入へ進まずに止まる。
+workstation の Linux では、OS パッケージの導入とログインシェルの変更で sudo のパスワードを求める。ここで失敗すると、後に続くツールの導入へ進まずに止まる。macOS の Mac App Store のアプリ（Xcode・LINE など）は宣言していないので、App Store から手で入れる。
 
 適用後に、git の名前とメールアドレスを設定し、GitHub にログインする。`~/.gitconfig` はこのリポジトリへの symlink なので、`--global` ではなく `~/.gitconfig.local` に書く。
 

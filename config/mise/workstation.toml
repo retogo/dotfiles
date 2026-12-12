@@ -37,8 +37,6 @@ terraform = "1.16.2"
 "llama.cpp" = "b11320"
 # Google Colab のランタイムを操作する CLI（colab コマンド）
 "pipx:google-colab-cli" = "0.8.0"
-# mise.toml の mas:（Mac App Store のアプリ）が使う
-mas = { version = "7.0.0", os = ["macos"] }
 
 # Containers
 docker-cli = "29.10.1"

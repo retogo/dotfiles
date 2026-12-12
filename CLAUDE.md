@@ -15,7 +15,7 @@ WSL は開発に使わない。ローカルの GPU で処理するために使�
 ## 構成
 
 ```
-mise.toml              # 全 OS 共通の bootstrap の宣言。デスクトップアプリ（brew-cask / mas / winget）
+mise.toml              # 全 OS 共通の bootstrap の宣言。デスクトップアプリ（brew-cask / winget）
 mise.unix.toml         # macOS / Linux の最小構成。シェルと git の設定などの dotfiles と test task
 mise.workstation.toml  # 開発環境の残り。OS パッケージ・ログインシェル・dotfiles・bootstrap task
 .miserc.toml           # auto_env を有効にし、mise.unix.toml を unix 系の OS でだけ読ませる
@@ -56,7 +56,7 @@ irm https://raw.githubusercontent.com/retogo/dotfiles/main/install.ps1 | iex   #
 
 `install.sh` は `~/.local/bin` に mise が無ければ入れ、`scripts/bootstrap-env.sh` で段階を選ぶ。コンテナ（`/.dockerenv` か `/run/.containerenv` がある）では `MISE_ENV` を空にして最小構成に、それ以外では `MISE_ENV=workstation` にして `mise.workstation.toml` を重ねる。続けてこのディレクトリの設定を trust し、symlink を張る先にある実ファイルを `scripts/backup-conflicting-dotfiles.sh` で `<名前>.backup` に退避してから、`mise dotfiles apply` と `mise bootstrap` を実行する。mise は実ファイルを `--force` なしでは置き換えず、`--force` では退避せずに消すため。workstation の bootstrap は次の順に進む。
 
-1. `mas` を入れてから、`[bootstrap.packages]` のデスクトップアプリと OS パッケージを入れる（Linux と、macOS で `mas:` のアプリを入れるときは sudo を求める。失敗すると後の段へ進まない）
+1. `[bootstrap.packages]` のデスクトップアプリと OS パッケージを入れる（Linux では sudo を求める。失敗すると後の段へ進まない）
 2. `[dotfiles]` の symlink を張る
 3. ログインシェルを `/bin/zsh` にする
 4. ツールを入れる
@@ -82,7 +82,7 @@ irm https://raw.githubusercontent.com/retogo/dotfiles/main/install.ps1 | iex   #
 
 | # | 条件                                                         | 管理先                                                                     |
 | - | ------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| 1 | デスクトップアプリ・フォント                                 | `mise.toml` の `[bootstrap.packages]`（`brew-cask:` / `mas:` / `winget:`） |
+| 1 | デスクトップアプリ・フォント                                 | `mise.toml` の `[bootstrap.packages]`（`brew-cask:` / `winget:`） |
 | 2 | 他のパッケージと `node_modules` を共有する npm パッケージ     | `config/npm-global/package.json`                                           |
 | 3 | `mise registry <pkg>` に同じプロジェクトがある               | mise の `[tools]`（registry 名で書く）                                     |
 | 4 | npm パッケージ                                               | `config/npm-global/package.json`                                           |
@@ -91,7 +91,7 @@ irm https://raw.githubusercontent.com/retogo/dotfiles/main/install.ps1 | iex   #
 | 7 | 上記以外                                                     | `mise.workstation.toml` の `[bootstrap.packages]`（OS のパッケージマネージャー） |
 
 - 3・5・6 の mise の `[tools]` は、devcontainer でも使うものを `config/mise/config.toml`（最小構成）に、それ以外を `config/mise/workstation.toml` に置く
-- 1 の macOS は cask を優先し、cask に無い Mac App Store のアプリだけを `mas:`（App Store の数字の ID）で書く。`mas` は App Store へのサインインが要り、mise は `mas` コマンドを自分では入れないため、`config/mise/workstation.toml` の `mas` を `pre-packages` hook で先に入れる
+- 1 の macOS は cask で入れる。Mac App Store のアプリは宣言せず、App Store から手で入れる
 - 1 の macOS は `[bootstrap.brew]` の `adopt = true` により、手で入れたアプリが配布物と同じ中身なら置き換えずに管理下に入れる
 - 1 の Windows では、開発に使わないため開発用のアプリを宣言しない。Teams など OS に同梱のアプリも宣言しない。mise は winget の宣言による削除（`state = "absent"`）に対応していないため、要らない同梱アプリは `winget uninstall` で手で消す
 - 2 は typescript-language-server と typescript のように、同じ場所に入っている相手を探すもの。mise の `npm:` backend はパッケージごとに別の場所へ入れるため、`config/npm-global/package.json` で一緒に入れる
