@@ -31,3 +31,4 @@ adopt = true
 "winget:Discord.Discord" = { os = "windows" }
 # Windows の Microsoft Store のアプリ。キーは Store の ID
 "winget:9PKTQ5699M62" = { os = "windows" } # iCloud
+"winget:XP8CLZL93F5Z4P" = { os = "windows" } # NVIDIA App（GeForce Experience の後継）
